@@ -7,6 +7,7 @@ from frappe.utils import today
 class NewsPost(Document):
 	def validate(self):
 		self.set_slug()
+		self.route = f"news/{self.slug}"
 		if not self.publish_date:
 			self.publish_date = today()
 

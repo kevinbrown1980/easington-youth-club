@@ -425,3 +425,37 @@ body.eyc {
 .eyc [id] {
 	scroll-margin-top: 96px;
 }
+
+/* Article body (news posts and imported page copy) */
+.eyc-article p,
+.eyc-article li {
+	font-size: 1.05rem;
+}
+
+.eyc-article img {
+	max-width: 100%;
+	height: auto;
+	border-radius: var(--radius);
+}
+
+.eyc-article h2 {
+	margin-top: 1.6em;
+	font-size: 1.6rem;
+}
+
+.eyc-article h3 {
+	margin-top: 1.4em;
+}
+
+.eyc-article a {
+	color: var(--teal);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.eyc-article blockquote {
+	margin: 1.6em 0;
+	padding: 4px 0 4px 22px;
+	border-left: 4px solid var(--teal);
+	color: var(--muted);
+}

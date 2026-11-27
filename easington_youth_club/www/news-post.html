@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+	<meta property="og:title" content="{{ post.title }}">
+	<meta property="og:description" content="{{ description }}">
+	<meta property="og:type" content="article">
+	{% if post.cover_image %}<meta property="og:image" content="{{ post.cover_image }}">{% endif %}
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<article class="eyc-section">
+	<div class="wrap" style="max-width: 760px">
+		<p class="eyebrow">{{ post.category }} &middot; {{ date_label }}</p>
+		<h1>{{ post.title }}</h1>
+		{% if post.summary %}<p class="lede">{{ post.summary }}</p>{% endif %}
+		{% if post.cover_image %}
+		<img src="{{ post.cover_image }}" alt="" style="width: 100%; height: auto; border-radius: var(--radius); margin: 28px 0">
+		{% endif %}
+		<div class="eyc-article">
+			{{ post.content }}
+		</div>
+		<p style="margin-top: 40px"><a href="/news"><strong>&larr; All news</strong></a></p>
+	</div>
+</article>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

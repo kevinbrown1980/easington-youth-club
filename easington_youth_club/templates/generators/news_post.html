@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ doc.title }} — Easington Youth Club</title>
+	<meta name="description" content="{{ doc.summary or doc.title }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+	<meta property="og:title" content="{{ doc.title }}">
+	<meta property="og:description" content="{{ doc.summary or doc.title }}">
+	<meta property="og:type" content="article">
+	{% if doc.cover_image %}<meta property="og:image" content="{{ doc.cover_image }}">{% endif %}
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<article class="eyc-section">
+	<div class="wrap" style="max-width: 760px">
+		<p class="eyebrow">{{ doc.category }} &middot; {{ frappe.utils.formatdate(doc.publish_date) }}</p>
+		<h1>{{ doc.title }}</h1>
+		{% if doc.summary %}<p class="lede">{{ doc.summary }}</p>{% endif %}
+		{% if doc.cover_image %}
+		<img src="{{ doc.cover_image }}" alt="" style="width: 100%; height: auto; border-radius: var(--radius); margin: 28px 0">
+		{% endif %}
+		<div class="eyc-article">
+			{{ doc.content }}
+		</div>
+		<p style="margin-top: 40px"><a href="/news"><strong>&larr; All news</strong></a></p>
+	</div>
+</article>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

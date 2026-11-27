@@ -897,6 +897,67 @@ def set_home_page() -> None:
 	print("home page:", frappe.db.get_single_value("Website Settings", "home_page"))
 
 
+def import_news() -> None:
+	"""Bring the club's existing news posts across from the WordPress site."""
+	import re
+	from html import unescape
+
+	import requests
+
+	if frappe.db.count("News Post"):
+		print("news already imported")
+		return
+
+	response = requests.get(
+		"https://easingtonyouthclub.org.uk/wp-json/wp/v2/posts",
+		params={"per_page": 20, "_fields": "title,slug,date,content,excerpt"},
+		timeout=30,
+	)
+	response.raise_for_status()
+	posts = response.json()
+
+	for post in posts:
+		content = re.sub(r"<!--.*?-->", "", post["content"]["rendered"], flags=re.S)
+		excerpt = unescape(re.sub(r"<[^>]+>", " ", post["excerpt"]["rendered"]))
+		excerpt = re.sub(r"\s+", " ", excerpt).strip()
+
+		frappe.get_doc(
+			{
+				"doctype": "News Post",
+				"title": unescape(post["title"]["rendered"]).strip(),
+				"slug": post["slug"],
+				"publish_date": post["date"][:10],
+				"summary": excerpt[:400],
+				"content": content,
+				"category": "News",
+				"published": 1,
+			}
+		).insert(ignore_permissions=True)
+
+	frappe.db.commit()
+	print(f"imported {len(posts)} news posts")
+
+
+def refresh_news_routes() -> None:
+	"""Recompute web routes for news posts (used after schema changes)."""
+	from frappe.website.router import get_doctypes_with_web_view
+
+	print("web view doctypes:", get_doctypes_with_web_view())
+
+	from frappe.website.page_renderers.document_page import _find_matching_document_webview
+
+	print("lookup:", _find_matching_document_webview("news/christmas-fair-raises-1644-86"))
+
+	for name in frappe.get_all("News Post", pluck="name"):
+		doc = frappe.get_doc("News Post", name)
+		doc.flags.ignore_permissions = True
+		doc.save()
+
+	frappe.db.commit()
+	for row in frappe.get_all("News Post", fields=["name", "route"], limit=3):
+		print(f"{row.name}: {row.route}")
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

@@ -9,6 +9,7 @@
  "field_order": [
   "title",
   "slug",
+  "route",
   "column_break_meta",
   "publish_date",
   "category",
@@ -33,6 +34,15 @@
    "fieldname": "slug",
    "fieldtype": "Data",
    "label": "Slug",
+   "unique": 1
+  },
+  {
+   "description": "Set from the slug.",
+   "fieldname": "route",
+   "fieldtype": "Data",
+   "label": "Route",
+   "no_copy": 1,
+   "read_only": 1,
    "unique": 1
   },
   {
@@ -91,6 +101,7 @@
   }
  ],
  "index_web_pages_for_search": 0,
+ "is_published_field": "published",
  "links": [],
  "modified": "2026-11-27 13:00:00.000000",
  "modified_by": "Administrator",

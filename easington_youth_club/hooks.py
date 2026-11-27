@@ -80,6 +80,11 @@ doctype_js = {"Club Session": "public/js/club_session.js"}
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
 
+# News posts live at /news/<slug>
+website_route_rules = [
+	{"from_route": "/news/<path:slug>", "to_route": "news-post"},
+]
+
 # automatically load and sync documents of this doctype from downstream apps
 # importable_doctypes = [doctype_1]
 

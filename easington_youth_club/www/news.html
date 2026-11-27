@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">News</p>
+		<h1>What's been happening.</h1>
+		<p>Updates, stories and fundraising news from the club.</p>
+	</div>
+</section>
+
+<section class="eyc-section">
+	<div class="wrap">
+		{% if posts %}
+		<div class="eyc-grid eyc-grid--2">
+			{% for post in posts %}
+			<article class="eyc-card">
+				<span class="tag tag--senior">{{ post.category }}</span>
+				<h3><a href="{{ post.url }}">{{ post.title }}</a></h3>
+				<p class="eyc-meta">{{ post.date_label }}</p>
+				{% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+				<p><a href="{{ post.url }}"><strong>Read more &rarr;</strong></a></p>
+			</article>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="eyc-card">
+			<h3>Nothing published yet</h3>
+			<p>News and updates will appear here as they're added.</p>
+		</div>
+		{% endif %}
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

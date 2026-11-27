@@ -960,9 +960,6 @@ def import_legal_pages() -> None:
 		("Privacy Notice", "privacy-notice", "privacy"),
 		("Cookie Notice", "cookie-notice", "cookies"),
 	):
-		if frappe.db.exists("Web Page", {"route": route}):
-			continue
-
 		response = requests.get(
 			"https://easingtonyouthclub.org.uk/wp-json/wp/v2/pages",
 			params={"slug": slug, "_fields": "title,content"},
@@ -974,22 +971,87 @@ def import_legal_pages() -> None:
 			print(f"no page found for {slug}")
 			continue
 
-		html = re.sub(r"<!--.*?-->", "", results[0]["content"]["rendered"], flags=re.S)
+		html = _clean_html(results[0]["content"]["rendered"], title)
+		existing = frappe.db.get_value("Web Page", {"route": route})
 
-		frappe.get_doc(
-			{
-				"doctype": "Web Page",
-				"title": title,
-				"route": route,
-				"published": 0,
-				"content_type": "HTML",
-				"main_section_html": html,
-				"meta_description": title,
-			}
-		).insert(ignore_permissions=True)
+		if existing:
+			frappe.db.set_value("Web Page", existing, {"main_section_html": html})
+		else:
+			frappe.get_doc(
+				{
+					"doctype": "Web Page",
+					"title": title,
+					"route": route,
+					"published": 0,
+					"content_type": "HTML",
+					"main_section_html": html,
+					"meta_description": title,
+				}
+			).insert(ignore_permissions=True)
 
 	frappe.db.commit()
 	print("legal notices imported")
+
+
+def refresh_news_content() -> None:
+	"""Re-clean the body of already-imported news posts."""
+	from html import unescape
+
+	import requests
+
+	response = requests.get(
+		"https://easingtonyouthclub.org.uk/wp-json/wp/v2/posts",
+		params={"per_page": 20, "_fields": "title,slug,content"},
+		timeout=30,
+	)
+	response.raise_for_status()
+
+	for post in response.json():
+		name = frappe.db.get_value("News Post", {"slug": post["slug"]})
+		if not name:
+			continue
+		frappe.db.set_value("News Post", name, "content", _clean_html(post["content"]["rendered"]))
+
+	frappe.db.commit()
+	print("news content cleaned")
+
+
+def _clean_html(html: str, title: str | None = None) -> str:
+	"""Turn WordPress block markup into clean semantic HTML.
+
+	The block editor wraps everything in layout divs with utility classes that
+	mean nothing outside WordPress, so they are unwrapped and the duplicated
+	page heading is dropped (the template prints the title).
+	"""
+	import re
+
+	html = re.sub(r"<!--.*?-->", "", html, flags=re.S)
+	html = re.sub(r'\sclass="[^"]*"', "", html, flags=re.I)
+	html = re.sub(r'\sstyle="[^"]*"', "", html, flags=re.I)
+	html = re.sub(r"\sdata-[a-z-]+=\"[^\"]*\"", "", html, flags=re.I)
+	for tag in ("div", "figure", "section", "article", "span"):
+		html = re.sub(rf"</?{tag}\b[^>]*>", "", html, flags=re.I)
+
+	html = re.sub(r"^\s*<p[^>]*>\s*FORMAL POLICY\s*</p>", "", html, flags=re.I)
+	# Strip the page's own eyebrow and title: the template prints the heading.
+	for _ in range(3):
+		heading = re.match(r"^\s*<h[12][^>]*>.*?</h[12]>", html, flags=re.I | re.S)
+		if heading:
+			html = html[heading.end() :]
+			continue
+
+		paragraph = re.match(r"^\s*<p[^>]*>(.*?)</p>", html, flags=re.I | re.S)
+		if paragraph:
+			text = re.sub(r"<[^>]+>", "", paragraph.group(1)).strip()
+			if not text or (len(text) <= 45 and text.upper() == text):
+				html = html[paragraph.end() :]
+				continue
+
+		break
+
+	html = re.sub(r"<p>\s*(?:&nbsp;|\s)*</p>", "", html, flags=re.I)
+	html = re.sub(r"\n{3,}", "\n\n", html)
+	return html.strip()
 
 
 def import_policies() -> None:
@@ -1022,7 +1084,10 @@ def import_policies() -> None:
 			continue
 
 		title = unescape(page["title"]["rendered"]).strip().rstrip(".")
-		body = re.sub(r"<!--.*?-->", "", page["content"]["rendered"], flags=re.S)
+		# Frappe strips '&' from document names, so "Health & Safety" would lose
+		# the ampersand in the record name; spell it out instead.
+		title = title.replace(" & ", " and ")
+		body = _clean_html(page["content"]["rendered"], title)
 
 		values = {
 			"title": title,
@@ -1033,7 +1098,7 @@ def import_policies() -> None:
 			"summary": title,
 		}
 
-		existing = frappe.db.get_value("Policy", {"title": title})
+		existing = frappe.db.get_value("Policy", {"public_route": f"/policies/{slug}"})
 		if existing:
 			# Set directly: the approval workflow only allows its own transitions,
 			# and this is a content import, not an approval decision.
@@ -1087,6 +1152,36 @@ def fix_policy_titles() -> None:
 
 	for row in frappe.get_all("Policy", fields=["title", "status"], order_by="title"):
 		print(f"  {row.status:<24} {row.title}")
+
+
+def dedupe_policies() -> None:
+	"""Keep one policy per public route after re-imports."""
+	if frappe.db.exists("Policy", "Health Safety Policy") and frappe.db.exists(
+		"Policy", "Health & Safety Policy"
+	):
+		frappe.delete_doc("Policy", "Health Safety Policy", force=True, ignore_permissions=True)
+		print("removed Health Safety Policy (kept the ampersand version)")
+
+	if frappe.db.exists("Policy", "Health Safety Policy") and not frappe.db.exists(
+		"Policy", "Health and Safety Policy"
+	):
+		frappe.rename_doc("Policy", "Health Safety Policy", "Health and Safety Policy", force=True)
+		print("renamed to Health and Safety Policy")
+
+	seen = {}
+	for row in frappe.get_all(
+		"Policy", fields=["name", "public_route"], order_by="modified desc"
+	):
+		route = row.public_route
+		if not route:
+			continue
+		if route in seen:
+			frappe.delete_doc("Policy", row.name, force=True, ignore_permissions=True)
+			print(f"removed duplicate {row.name}")
+		else:
+			seen[route] = row.name
+	frappe.db.commit()
+	print(f"policies: {frappe.db.count('Policy')}")
 
 
 def verify() -> None:

@@ -459,3 +459,42 @@ body.eyc {
 	border-left: 4px solid var(--teal);
 	color: var(--muted);
 }
+
+/* Tables carried over from the policy documents */
+.eyc-article table {
+	width: 100%;
+	border-collapse: collapse;
+	margin: 1.4em 0;
+	font-size: 0.96rem;
+	display: block;
+	overflow-x: auto;
+}
+
+.eyc-article th,
+.eyc-article td {
+	text-align: left;
+	padding: 10px 12px;
+	border-bottom: 1px solid var(--line);
+	vertical-align: top;
+}
+
+.eyc-article th {
+	background: rgba(23, 33, 58, 0.04);
+	font-weight: 700;
+}
+
+.eyc-article ul,
+.eyc-article ol {
+	padding-left: 1.2em;
+	margin: 0 0 1.2em;
+}
+
+.eyc-article li {
+	margin-bottom: 0.4em;
+}
+
+.eyc-article hr {
+	border: 0;
+	border-top: 1px solid var(--line);
+	margin: 2em 0;
+}

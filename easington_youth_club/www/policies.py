@@ -24,5 +24,5 @@ def get_context(context):
 	)
 
 	for policy in context.policies:
-		policy.approved_label = formatdate(policy.approved_on) if policy.approved_on else None
-		policy.review_label = formatdate(policy.next_review_on) if policy.next_review_on else None
+		policy["approved_label"] = formatdate(policy.approved_on) if policy.approved_on else None
+		policy["review_label"] = formatdate(policy.next_review_on) if policy.next_review_on else None

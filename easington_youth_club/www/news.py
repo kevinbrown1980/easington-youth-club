@@ -16,7 +16,6 @@ def get_context(context):
 	)
 
 	for post in posts:
-		post.date_label = formatdate(post.publish_date)
-		post.url = f"/{post.route}" if post.route else f"/news/{post.slug}"
+		post["date_label"] = formatdate(post.publish_date)
 
 	context.posts = posts

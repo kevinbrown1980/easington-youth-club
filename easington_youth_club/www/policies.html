@@ -15,38 +15,55 @@
 	<div class="wrap">
 		<p class="eyebrow">Policies</p>
 		<h1>How the club is run.</h1>
-		<p>Our published policies, with the version and approval record for each. Anything not yet adopted by the trustees is not published here.</p>
+		<p>Our policies and procedures. Anything not yet adopted by the trustees is clearly marked as a draft.</p>
 	</div>
 </section>
 
 <section class="eyc-section">
 	<div class="wrap">
-		{% if policies %}
-		<div class="eyc-grid eyc-grid--2">
-			{% for policy in policies %}
+		{% if approved_policies %}
+		<p class="eyebrow">Adopted</p>
+		<h2>Approved by the trustees</h2>
+		<div class="eyc-grid eyc-grid--2" style="margin-top: 28px">
+			{% for policy in approved_policies %}
 			<article class="eyc-card">
-				<span class="tag tag--senior">{{ policy.status }}</span>
-				<h3>{{ policy.title }}</h3>
-				{% if policy.summary %}<p>{{ policy.summary }}</p>{% endif %}
+				<span class="tag tag--senior">Approved</span>
+				<h3><a href="{{ policy.public_route }}">{{ policy.title }}</a></h3>
 				<p class="eyc-meta">
 					{% if policy.version %}Version {{ policy.version }}{% endif %}
 					{% if policy.approved_label %} &middot; Approved {{ policy.approved_label }}{% endif %}
 					{% if policy.review_label %}<br>Next review {{ policy.review_label }}{% endif %}
 				</p>
-				{% if policy.document %}
-				<p><a href="{{ policy.document }}" target="_blank" rel="noopener"><strong>Read the policy &rarr;</strong></a></p>
-				{% endif %}
+				<p><a href="{{ policy.public_route }}"><strong>Read the policy &rarr;</strong></a></p>
 			</article>
 			{% endfor %}
 		</div>
-		{% else %}
-		<div class="eyc-card">
-			<h3>No policies published yet</h3>
-			<p>Our policies are being reviewed and adopted by the trustees. They'll appear here once approved.</p>
+		{% endif %}
+
+		{% if draft_policies %}
+		<p class="eyebrow" style="margin-top: 56px">Drafts</p>
+		<h2>Awaiting trustee approval</h2>
+		<p class="lede">These documents set out how the club intends to work. They are published for transparency while the Board of Trustees reviews and formally adopts them.</p>
+		<div class="eyc-grid eyc-grid--2" style="margin-top: 28px">
+			{% for policy in draft_policies %}
+			<article class="eyc-card">
+				<span class="tag tag--junior">Draft</span>
+				<h3><a href="{{ policy.public_route }}">{{ policy.title }}</a></h3>
+				<p class="eyc-meta">Version {{ policy.version }} &middot; awaiting approval</p>
+				<p><a href="{{ policy.public_route }}"><strong>Read the draft &rarr;</strong></a></p>
+			</article>
+			{% endfor %}
 		</div>
 		{% endif %}
 
-		<p class="eyc-meta" style="margin-top: 28px">Need a policy in another format, or can't find what you're looking for? Email <a href="mailto:hello@easingtonyouthclub.org.uk?subject=Policy%20Enquiry">hello@easingtonyouthclub.org.uk</a>.</p>
+		{% if not approved_policies and not draft_policies %}
+		<div class="eyc-card">
+			<h3>No policies published yet</h3>
+			<p>Policies will appear here as they are added.</p>
+		</div>
+		{% endif %}
+
+		<p class="eyc-meta" style="margin-top: 36px">Need a policy in another format, or can't find what you're looking for? Email <a href="mailto:hello@easingtonyouthclub.org.uk?subject=Policy%20Enquiry">hello@easingtonyouthclub.org.uk</a>.</p>
 	</div>
 </section>
 

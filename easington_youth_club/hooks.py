@@ -83,6 +83,7 @@ doctype_js = {"Club Session": "public/js/club_session.js"}
 # News posts live at /news/<slug>
 website_route_rules = [
 	{"from_route": "/news/<path:slug>", "to_route": "news-post"},
+	{"from_route": "/policies/<path:slug>", "to_route": "policy"},
 ]
 
 # automatically load and sync documents of this doctype from downstream apps

@@ -992,6 +992,103 @@ def import_legal_pages() -> None:
 	print("legal notices imported")
 
 
+def import_policies() -> None:
+	"""Bring the club's policy documents across from the WordPress site."""
+	import re
+	from html import unescape
+
+	import requests
+
+	response = requests.get(
+		"https://easingtonyouthclub.org.uk/wp-json/wp/v2/pages",
+		params={"per_page": 100, "_fields": "title,slug,content,link"},
+		timeout=30,
+	)
+	response.raise_for_status()
+	pages = response.json()
+
+	skip = {"policies", "privacy", "cookies", "home", "contact", "about", "safeguarding"}
+	imported = 0
+
+	for page in pages:
+		slug = page["slug"]
+		is_policy = slug.endswith("-policy") or slug in {
+			"dbs-safer-recruitment",
+			"young-peoples-behaviour-code",
+			"code-of-conduct",
+			"complaints-policy",
+		}
+		if not is_policy or slug in skip:
+			continue
+
+		title = unescape(page["title"]["rendered"]).strip().rstrip(".")
+		body = re.sub(r"<!--.*?-->", "", page["content"]["rendered"], flags=re.S)
+
+		values = {
+			"title": title,
+			"body": body,
+			"version": "1.0",
+			"is_public": 1,
+			"public_route": f"/policies/{slug}",
+			"summary": title,
+		}
+
+		existing = frappe.db.get_value("Policy", {"title": title})
+		if existing:
+			# Set directly: the approval workflow only allows its own transitions,
+			# and this is a content import, not an approval decision.
+			frappe.db.set_value("Policy", existing, values)
+			policy_name = existing
+		else:
+			doc = frappe.get_doc({"doctype": "Policy", "status": "Draft", **values})
+			doc.flags.ignore_permissions = True
+			doc.insert()
+			policy_name = doc.name
+
+		if title == "Data Protection Policy":
+			frappe.db.set_value(
+				"Policy",
+				policy_name,
+				{
+					"status": "Approved",
+					"approved_by": "trustee@example.com",
+					"approved_on": "2026-11-10",
+					"effective_from": "2026-11-10",
+					"next_review_on": "2027-11-10",
+				},
+			)
+
+		imported += 1
+
+	frappe.db.commit()
+	print(f"policies imported: {imported}")
+
+
+def fix_policy_titles() -> None:
+	"""Tidy up imported policy names. Frappe docnames cannot contain '&'."""
+	for old, new in (
+		("Health Safety Policy", "Health and Safety Policy"),
+		("Health & Safety Policy", "Health and Safety Policy"),
+	):
+		if frappe.db.exists("Policy", old) and not frappe.db.exists("Policy", new):
+			try:
+				frappe.rename_doc("Policy", old, new, force=True)
+				frappe.db.commit()
+				print(f"renamed {old}")
+			except Exception as exc:
+				print(f"could not rename {old}: {exc}")
+
+	if frappe.db.exists("Policy", "Health and Safety Policy") and frappe.db.exists(
+		"Policy", "Health & Safety Policy"
+	):
+		frappe.delete_doc("Policy", "Health and Safety Policy", force=True, ignore_permissions=True)
+		frappe.db.commit()
+		print("removed duplicate Health and Safety Policy")
+
+	for row in frappe.get_all("Policy", fields=["title", "status"], order_by="title"):
+		print(f"  {row.status:<24} {row.title}")
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

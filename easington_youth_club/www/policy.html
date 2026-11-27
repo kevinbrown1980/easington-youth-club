@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<article class="eyc-section">
+	<div class="wrap" style="max-width: 780px">
+		<p class="eyebrow">
+			Policy
+			{% if status_label == "Approved" %}&middot; v{{ policy.version }}{% endif %}
+		</p>
+		<h1>{{ policy.title }}</h1>
+
+		{% if status_label != "Approved" %}
+		<div class="eyc-card" style="border-left: 6px solid var(--sun); margin: 24px 0">
+			<p style="margin: 0"><strong>Draft for trustee approval.</strong> This document has not yet been formally adopted by the Board of Trustees.</p>
+		</div>
+		{% else %}
+		<p class="eyc-meta">
+			Version {{ policy.version }}
+			{% if approved_label %} &middot; Approved {{ approved_label }}{% endif %}
+			{% if review_label %} &middot; Next review {{ review_label }}{% endif %}
+		</p>
+		{% endif %}
+
+		{% if policy.document %}
+		<p><a class="eyc-btn eyc-btn-primary" href="{{ policy.document }}" target="_blank" rel="noopener">Download the document</a></p>
+		{% endif %}
+
+		<div class="eyc-article" style="margin-top: 28px">
+			{{ policy.body }}
+		</div>
+
+		<p style="margin-top: 40px"><a href="/policies"><strong>&larr; All policies</strong></a></p>
+	</div>
+</article>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

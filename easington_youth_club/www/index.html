@@ -121,6 +121,27 @@
 	</div>
 </section>
 
+<section class="eyc-section eyc-section--paper" id="news">
+	<div class="wrap">
+		<p class="eyebrow">Latest news</p>
+		<h2>From the club</h2>
+		{% if latest_news %}
+		<div class="eyc-grid eyc-grid--2" style="margin-top: 32px">
+			{% for post in latest_news %}
+			<article class="eyc-card">
+				<h3><a href="/{{ post.route }}">{{ post.title }}</a></h3>
+				{% if post.summary %}<p>{{ post.summary }}</p>{% endif %}
+				<p><a href="/{{ post.route }}"><strong>Read more &rarr;</strong></a></p>
+			</article>
+			{% endfor %}
+		</div>
+		<p style="margin-top: 24px"><a href="/news"><strong>All news &rarr;</strong></a></p>
+		{% else %}
+		<p>News and updates will appear here soon.</p>
+		{% endif %}
+	</div>
+</section>
+
 <section class="eyc-cta">
 	<div class="wrap eyc-split">
 		<div>

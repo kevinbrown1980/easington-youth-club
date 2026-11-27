@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /app
+Disallow: /desk
+Disallow: /login
+Disallow: /api
+
+Sitemap: https://easingtonyouthclub.org.uk/sitemap.xml

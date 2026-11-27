@@ -940,14 +940,6 @@ def import_news() -> None:
 
 def refresh_news_routes() -> None:
 	"""Recompute web routes for news posts (used after schema changes)."""
-	from frappe.website.router import get_doctypes_with_web_view
-
-	print("web view doctypes:", get_doctypes_with_web_view())
-
-	from frappe.website.page_renderers.document_page import _find_matching_document_webview
-
-	print("lookup:", _find_matching_document_webview("news/christmas-fair-raises-1644-86"))
-
 	for name in frappe.get_all("News Post", pluck="name"):
 		doc = frappe.get_doc("News Post", name)
 		doc.flags.ignore_permissions = True
@@ -956,6 +948,48 @@ def refresh_news_routes() -> None:
 	frappe.db.commit()
 	for row in frappe.get_all("News Post", fields=["name", "route"], limit=3):
 		print(f"{row.name}: {row.route}")
+
+
+def import_legal_pages() -> None:
+	"""Bring the published privacy and cookie notices across as Web Pages."""
+	import re
+
+	import requests
+
+	for title, route, slug in (
+		("Privacy Notice", "privacy-notice", "privacy"),
+		("Cookie Notice", "cookie-notice", "cookies"),
+	):
+		if frappe.db.exists("Web Page", {"route": route}):
+			continue
+
+		response = requests.get(
+			"https://easingtonyouthclub.org.uk/wp-json/wp/v2/pages",
+			params={"slug": slug, "_fields": "title,content"},
+			timeout=30,
+		)
+		response.raise_for_status()
+		results = response.json()
+		if not results:
+			print(f"no page found for {slug}")
+			continue
+
+		html = re.sub(r"<!--.*?-->", "", results[0]["content"]["rendered"], flags=re.S)
+
+		frappe.get_doc(
+			{
+				"doctype": "Web Page",
+				"title": title,
+				"route": route,
+				"published": 0,
+				"content_type": "HTML",
+				"main_section_html": html,
+				"meta_description": title,
+			}
+		).insert(ignore_permissions=True)
+
+	frappe.db.commit()
+	print("legal notices imported")
 
 
 def verify() -> None:

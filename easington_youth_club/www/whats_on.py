@@ -12,7 +12,7 @@ def get_context(context):
 	context.fee = frappe.db.get_single_value("EYC Settings", "default_session_fee") or 1.5
 
 	context.events = frappe.get_all(
-		"Event",
+		"Club Event",
 		filters={
 			"published": 1,
 			"status": "Scheduled",

@@ -1197,7 +1197,7 @@ SIDEBARS = {
 		("Section Break", "Sessions", None, None),
 		("Link", "Club Session", "DocType", "Club Session"),
 		("Section Break", "Events", None, None),
-		("Link", "Event", "DocType", "Event"),
+		("Link", "Club Events", "DocType", "Club Event"),
 	],
 	"Money": [
 		("Section Break", "Cashbook", None, None),
@@ -1229,7 +1229,7 @@ SIDEBARS = {
 	"Website": [
 		("Section Break", "Content", None, None),
 		("Link", "News Post", "DocType", "News Post"),
-		("Link", "Event", "DocType", "Event"),
+		("Link", "Club Events", "DocType", "Club Event"),
 		("Section Break", "Enquiries", None, None),
 		("Link", "Membership Enquiry", "DocType", "Membership Enquiry"),
 		("Link", "Venue Hire Enquiry", "DocType", "Venue Hire Enquiry"),

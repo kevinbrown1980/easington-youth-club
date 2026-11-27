@@ -1,0 +1,67 @@
+/** Tiny helpers for the plain-text editors that sit over HTML fields. */
+
+function escape(value) {
+	return value
+		.replace(/&/g, "&amp;")
+		.replace(/</g, "&lt;")
+		.replace(/>/g, "&gt;");
+}
+
+/** Plain text in, paragraphs out. Existing HTML is left alone. */
+export function textToHtml(text) {
+	const value = (text || "").trim();
+	if (!value) return "";
+	if (/<[a-z][\s\S]*>/i.test(value)) return value;
+
+	return value
+		.split(/\n{2,}/)
+		.map((block) => `<p>${escape(block).split("\n").join("<br>")}</p>`)
+		.join("");
+}
+
+/** A readable approximation of the HTML, for editing it again. */
+export function htmlToText(html) {
+	if (!html) return "";
+	return html
+		.replace(/<br\s*\/?>/gi, "\n")
+		.replace(/<\/(p|div|li|h[1-6]|blockquote)>/gi, "\n\n")
+		.replace(/<[^>]+>/g, "")
+		.replace(/&nbsp;/g, " ")
+		.replace(/&amp;/g, "&")
+		.replace(/&lt;/g, "<")
+		.replace(/&gt;/g, ">")
+		.replace(/\n{3,}/g, "\n\n")
+		.trim();
+}
+
+export function money(value) {
+	return `£${Number(value || 0).toFixed(2)}`;
+}
+
+export function prettyDate(iso, style = "short") {
+	if (!iso) return "";
+	const date = new Date(iso);
+	if (Number.isNaN(date.getTime())) return iso;
+	const options =
+		style === "long"
+			? { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+			: { day: "numeric", month: "short", year: "numeric" };
+	return date.toLocaleDateString("en-GB", options);
+}
+
+export function downloadCsv(filename, rows) {
+	const escapeCell = (cell) => {
+		const value = cell === null || cell === undefined ? "" : String(cell);
+		return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
+	};
+	const csv = rows.map((row) => row.map(escapeCell).join(",")).join("\r\n");
+	const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+	const url = URL.createObjectURL(blob);
+	const link = document.createElement("a");
+	link.href = url;
+	link.download = filename;
+	document.body.appendChild(link);
+	link.click();
+	link.remove();
+	URL.revokeObjectURL(url);
+}

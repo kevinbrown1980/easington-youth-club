@@ -8,7 +8,7 @@ def get_context(context):
 
 	policy = frappe.db.get_value(
 		"Policy",
-		{"public_route": f"/policies/{slug}"},
+		{"public_route": ("in", [f"/policies/{slug}", f"/policies/{slug}/"])},
 		[
 			"title",
 			"summary",

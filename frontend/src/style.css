@@ -16,3 +16,33 @@ body {
 	color: #2b3040;
 	-webkit-font-smoothing: antialiased;
 }
+
+@layer components {
+	.field {
+		@apply w-full rounded-2xl border border-navy/10 bg-white px-4 py-2.5 text-sm text-navy outline-none transition focus:border-teal;
+	}
+	.field-label {
+		@apply mb-1 block text-[11px] font-semibold uppercase tracking-wide text-navy/45;
+	}
+	.btn-primary {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-teal px-5 py-2.5 text-sm font-bold text-white transition hover:bg-teal-dark disabled:opacity-50;
+	}
+	.btn-dark {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-navy px-5 py-2.5 text-sm font-bold text-white transition hover:bg-navy/90 disabled:opacity-50;
+	}
+	.btn-ghost {
+		@apply inline-flex items-center justify-center gap-2 rounded-full border border-navy/10 bg-white px-5 py-2.5 text-sm font-semibold text-navy transition hover:border-teal hover:text-teal disabled:opacity-50;
+	}
+	.btn-danger {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-coral/10 px-4 py-2 text-sm font-semibold text-coral transition hover:bg-coral/20;
+	}
+	.card {
+		@apply rounded-3xl border border-navy/10 bg-white;
+	}
+	.chip {
+		@apply rounded-full px-3 py-1 text-[11px] font-semibold;
+	}
+	.section-title {
+		@apply text-sm font-semibold uppercase tracking-wide text-navy/45;
+	}
+}

@@ -6,153 +6,259 @@
 	<div v-else-if="loading" class="py-24 text-center text-sm text-navy/50">Loading register…</div>
 
 	<div v-else class="space-y-5">
-		<!-- Session picker -->
+		<!-- Session bar -->
 		<section class="flex flex-wrap items-center gap-3">
-			<label class="text-xs font-semibold uppercase tracking-wide text-navy/50">Session</label>
-			<select
-				v-model="sessionName"
-				class="rounded-xl border border-navy/10 bg-white px-4 py-2.5 text-sm font-medium text-navy shadow-sm outline-none focus:border-teal"
-				@change="loadRegister"
-			>
+			<label class="hidden text-xs font-semibold uppercase tracking-wide text-navy/50 sm:block">Session</label>
+			<select v-model="sessionName" class="field w-full sm:w-64" @change="loadRegister">
+				<option value="">Choose a session…</option>
 				<option v-for="s in sessions" :key="s.name" :value="s.name">
 					{{ s.session_type }} · {{ prettyDate(s.date) }}<template v-if="s.is_today"> · today</template>
 				</option>
 			</select>
 
-			<span class="ml-auto text-sm text-navy/50">
+			<div class="flex gap-2">
+				<button v-if="sessionName" class="btn-ghost !px-4 !py-2 text-xs" @click="openEditSession">Edit</button>
+				<button class="btn-primary !px-4 !py-2 text-xs" @click="openNewSession">+ New session</button>
+			</div>
+
+			<span v-if="sessionName" class="w-full text-sm text-navy/50 sm:ml-auto sm:w-auto">
 				{{ attending }} attending · {{ money(expected) }} expected
 			</span>
 		</section>
 
-		<!-- Register -->
-		<section class="overflow-hidden rounded-3xl border border-navy/10 bg-white shadow-sm">
-			<div
-				v-if="!rows.length"
-				class="px-6 py-10 text-center text-sm text-navy/50"
-			>
-				Nobody on the register yet. Add young people below.
-			</div>
-
-			<ul v-else class="divide-y divide-navy/5">
-				<li
-					v-for="row in rows"
-					:key="row.member"
-					class="flex flex-wrap items-center gap-3 px-5 py-4"
-				>
-					<div class="min-w-0 flex-1">
-						<p class="truncate text-base font-semibold text-navy">{{ row.member_name }}</p>
-						<p class="text-xs text-navy/45">{{ row.age_band || "—" }}</p>
-					</div>
-
-					<div class="flex items-center gap-2">
-						<button
-							v-for="option in states"
-							:key="option.value"
-							class="rounded-full px-4 py-2 text-sm font-semibold transition"
-							:class="
-								row.status === option.value
-									? option.active
-									: 'bg-navy/5 text-navy/60 hover:bg-navy/10'
-							"
-							@click="setStatus(row, option.value)"
-						>
-							{{ option.label }}
-						</button>
-					</div>
-
-					<button
-						class="rounded-full p-2 text-navy/30 transition hover:bg-coral/10 hover:text-coral"
-						title="Remove from register"
-						@click="remove(row)"
-					>
-						✕
-					</button>
-				</li>
-			</ul>
-		</section>
-
-		<!-- Add someone -->
-		<section class="rounded-3xl border border-navy/10 bg-white p-5 shadow-sm">
-			<p class="mb-3 text-xs font-semibold uppercase tracking-wide text-navy/50">
-				Add to tonight's register
+		<!-- No session chosen -->
+		<section v-if="!sessionName" class="card p-6">
+			<p class="text-lg font-bold text-navy">No register open</p>
+			<p class="mt-1 text-sm text-navy/55">
+				Start tonight's session and the register is ready to fill in. Nothing is created until you press start.
 			</p>
-			<div class="flex flex-wrap gap-2">
-				<button
-					v-for="member in candidates"
-					:key="member.name"
-					class="rounded-full border border-navy/10 px-4 py-2 text-sm font-medium text-navy transition hover:border-teal hover:bg-teal/5"
-					@click="add(member)"
-				>
-					+ {{ member.full_name }}
-				</button>
-				<p v-if="!candidates.length" class="text-sm text-navy/40">
-					Everyone active is already on the register.
-				</p>
+			<button class="btn-primary mt-4" @click="openNewSession">Start tonight's session</button>
+
+			<div v-if="sessions.length" class="mt-6">
+				<p class="section-title">Recent sessions</p>
+				<div class="mt-2 flex flex-wrap gap-2">
+					<button
+						v-for="s in sessions.slice(0, 8)"
+						:key="s.name"
+						class="btn-ghost !px-4 !py-2 text-xs"
+						@click="pick(s.name)"
+					>
+						{{ s.session_type }} · {{ prettyDate(s.date) }}
+					</button>
+				</div>
 			</div>
 		</section>
 
-		<!-- Cash -->
-		<section class="rounded-3xl border border-navy/10 bg-white p-5 shadow-sm">
-			<div class="grid gap-4 sm:grid-cols-3">
-				<div>
-					<p class="text-xs font-semibold uppercase tracking-wide text-navy/50">Expected takings</p>
-					<p class="mt-1 text-2xl font-bold text-navy">{{ money(expected) }}</p>
-					<p class="text-xs text-navy/40">{{ attending }} × {{ money(fee) }}</p>
+		<template v-else>
+			<!-- Register -->
+			<section class="card overflow-hidden shadow-sm">
+				<div v-if="!rows.length" class="px-6 py-10 text-center text-sm text-navy/50">
+					Nobody on the register yet. Add young people below.
 				</div>
 
+				<ul v-else class="divide-y divide-navy/5">
+					<li v-for="row in rows" :key="row.member" class="flex flex-wrap items-center gap-3 px-5 py-4">
+						<div class="min-w-0 flex-1">
+							<p class="truncate text-base font-semibold text-navy">{{ row.member_name }}</p>
+							<p class="text-xs text-navy/45">{{ row.age_band || "—" }}</p>
+						</div>
+
+						<div class="flex items-center gap-2">
+							<button
+								v-for="option in states"
+								:key="option.value"
+								class="rounded-full px-4 py-2 text-sm font-semibold transition"
+								:class="
+									row.status === option.value
+										? option.active
+										: 'bg-navy/5 text-navy/60 hover:bg-navy/10'
+								"
+								@click="row.status = option.value"
+							>
+								{{ option.label }}
+							</button>
+						</div>
+
+						<button
+							class="rounded-full p-2 text-navy/30 transition hover:bg-coral/10 hover:text-coral"
+							title="Remove from register"
+							@click="remove(row)"
+						>
+							✕
+						</button>
+					</li>
+				</ul>
+			</section>
+
+			<!-- Add someone -->
+			<section class="card p-5 shadow-sm">
+				<p class="mb-3 text-xs font-semibold uppercase tracking-wide text-navy/50">
+					Add to tonight's register
+				</p>
+				<div class="flex flex-wrap gap-2">
+					<button
+						v-for="member in candidates"
+						:key="member.name"
+						class="rounded-full border border-navy/10 px-4 py-2 text-sm font-medium text-navy transition hover:border-teal hover:bg-teal/5"
+						@click="add(member)"
+					>
+						+ {{ member.full_name }}
+					</button>
+					<p v-if="!candidates.length" class="text-sm text-navy/40">
+						Everyone active is already on the register.
+					</p>
+				</div>
+			</section>
+
+			<!-- Cash -->
+			<section class="card p-5 shadow-sm">
+				<div class="grid gap-4 sm:grid-cols-3">
+					<div>
+						<p class="text-xs font-semibold uppercase tracking-wide text-navy/50">Expected takings</p>
+						<p class="mt-1 text-2xl font-bold text-navy">{{ money(expected) }}</p>
+						<p class="text-xs text-navy/40">{{ attending }} × {{ money(fee) }}</p>
+					</div>
+
+					<div>
+						<label class="text-xs font-semibold uppercase tracking-wide text-navy/50">Cash counted</label>
+						<div class="mt-1 flex items-center gap-2">
+							<span class="text-2xl font-bold text-navy">£</span>
+							<input
+								v-model="cash"
+								type="number"
+								step="0.01"
+								min="0"
+								inputmode="decimal"
+								placeholder="0.00"
+								class="w-full rounded-xl border border-navy/10 px-3 py-2 text-2xl font-bold text-navy outline-none focus:border-teal"
+							/>
+						</div>
+					</div>
+
+					<div>
+						<p class="text-xs font-semibold uppercase tracking-wide text-navy/50">Variance</p>
+						<p
+							class="mt-1 text-2xl font-bold"
+							:class="variance === null ? 'text-navy/30' : variance === 0 ? 'text-teal' : 'text-coral'"
+						>
+							{{ variance === null ? "—" : money(variance) }}
+						</p>
+						<p class="text-xs" :class="variance === 0 ? 'text-teal' : 'text-coral'">
+							{{ varianceText }}
+						</p>
+					</div>
+				</div>
+
+				<div class="mt-5 flex flex-wrap items-center gap-3">
+					<button class="btn-primary" :disabled="saving || !sessionName" @click="save">
+						{{ saving ? "Saving…" : "Save register" }}
+					</button>
+					<span v-if="savedMessage" class="text-sm font-medium text-teal">{{ savedMessage }}</span>
+					<span v-if="saveError" class="text-sm text-coral">{{ saveError }}</span>
+					<span v-if="variance !== null && variance !== 0" class="text-sm text-coral">
+						Count doesn't match — please double-check before saving.
+					</span>
+				</div>
+			</section>
+		</template>
+
+		<!-- Session sheet -->
+		<Sheet
+			:open="formOpen"
+			:title="form.name ? 'Edit session' : 'Start a session'"
+			:subtitle="form.name ? 'Change the details for this register.' : 'Open a register for tonight.'"
+			@close="formOpen = false"
+		>
+			<div class="space-y-3">
 				<div>
-					<label class="text-xs font-semibold uppercase tracking-wide text-navy/50">
-						Cash counted
-					</label>
-					<div class="mt-1 flex items-center gap-2">
-						<span class="text-2xl font-bold text-navy">£</span>
-						<input
-							v-model="cash"
-							type="number"
-							step="0.01"
-							min="0"
-							inputmode="decimal"
-							placeholder="0.00"
-							class="w-full rounded-xl border border-navy/10 px-3 py-2 text-2xl font-bold text-navy outline-none focus:border-teal"
-						/>
+					<label class="field-label">Session</label>
+					<select v-model="form.session_type" class="field">
+						<option v-for="type in options.types" :key="type" :value="type">{{ type }}</option>
+					</select>
+				</div>
+
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="field-label">Date</label>
+						<input v-model="form.date" type="date" class="field" :max="options.today" />
+					</div>
+					<div>
+						<label class="field-label">Fee per person</label>
+						<input v-model="form.fee_per_attendee" type="number" step="0.01" min="0" class="field" />
+					</div>
+				</div>
+
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="field-label">Starts</label>
+						<input v-model="form.start_time" type="time" class="field" />
+					</div>
+					<div>
+						<label class="field-label">Ends</label>
+						<input v-model="form.end_time" type="time" class="field" />
 					</div>
 				</div>
 
 				<div>
-					<p class="text-xs font-semibold uppercase tracking-wide text-navy/50">Variance</p>
-					<p
-						class="mt-1 text-2xl font-bold"
-						:class="variance === null ? 'text-navy/30' : variance === 0 ? 'text-teal' : 'text-coral'"
-					>
-						{{ variance === null ? "—" : money(variance) }}
-					</p>
-					<p class="text-xs" :class="variance === 0 ? 'text-teal' : 'text-coral'">
-						{{ varianceText }}
-					</p>
+					<label class="field-label">Venue</label>
+					<input v-model="form.venue" class="field" />
+				</div>
+
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="field-label">Lead</label>
+						<select v-model="form.lead_leader" class="field">
+							<option value="">Not set</option>
+							<option v-for="leader in options.leaders" :key="leader.name" :value="leader.name">
+								{{ leader.full_name || leader.name }}
+							</option>
+						</select>
+					</div>
+					<div>
+						<label class="field-label">Second</label>
+						<select v-model="form.second_leader" class="field">
+							<option value="">Not set</option>
+							<option v-for="leader in options.leaders" :key="leader.name" :value="leader.name">
+								{{ leader.full_name || leader.name }}
+							</option>
+						</select>
+					</div>
+				</div>
+
+				<div>
+					<label class="field-label">Notes</label>
+					<textarea v-model="form.notes" rows="2" class="field"></textarea>
 				</div>
 			</div>
 
-			<div class="mt-5 flex flex-wrap items-center gap-3">
-				<button
-					class="rounded-full bg-teal px-6 py-3 text-sm font-bold text-white transition hover:bg-teal-dark disabled:opacity-50"
-					:disabled="saving"
-					@click="save"
-				>
-					{{ saving ? "Saving…" : "Save register" }}
-				</button>
-				<span v-if="savedMessage" class="text-sm font-medium text-teal">{{ savedMessage }}</span>
-				<span v-if="saveError" class="text-sm text-coral">{{ saveError }}</span>
-				<span v-if="variance !== null && variance !== 0" class="text-sm text-coral">
-					Count doesn't match — please double-check before saving.
-				</span>
-			</div>
-		</section>
+			<p v-if="formError" class="mt-3 text-sm text-coral">{{ formError }}</p>
+
+			<template #footer>
+				<div class="flex flex-wrap items-center gap-3">
+					<button class="btn-primary" :disabled="formSaving" @click="submitSession">
+						{{ formSaving ? "Saving…" : form.name ? "Save session" : "Start session" }}
+					</button>
+					<button class="btn-ghost" @click="formOpen = false">Cancel</button>
+					<button
+						v-if="form.name"
+						class="btn-danger ml-auto"
+						:disabled="formSaving"
+						@click="removeSession"
+					>
+						Delete
+					</button>
+				</div>
+			</template>
+		</Sheet>
 	</div>
 </template>
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
+
 import { request } from "../api";
+import { money, prettyDate } from "../format";
+import Sheet from "../components/Sheet.vue";
 
 const loading = ref(true);
 const saving = ref(false);
@@ -165,6 +271,12 @@ const candidates = ref([]);
 const fee = ref(1.5);
 const cash = ref("");
 const savedMessage = ref("");
+
+const options = ref({ types: [], default_fee: 1.5, default_venue: "", leaders: [], today: "" });
+const formOpen = ref(false);
+const formSaving = ref(false);
+const formError = ref("");
+const form = ref({});
 
 const states = [
 	{ value: "Present", label: "Present", active: "bg-teal text-white" },
@@ -183,40 +295,50 @@ const varianceText = computed(() => {
 	return variance.value === 0 ? "Reconciled" : "Does not match expected";
 });
 
-function money(value) {
-	return `£${Number(value || 0).toFixed(2)}`;
-}
-
-function prettyDate(iso) {
-	return new Date(iso).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
-}
-
 async function call(method, args = {}) {
 	return request({ url: `/api/method/${method}`, params: args, method: "POST" });
+}
+
+async function loadOptions() {
+	options.value = await request({ url: "/api/method/easington_youth_club.api.get_session_form_options" });
 }
 
 async function loadSessions() {
 	const data = await request({ url: "/api/method/easington_youth_club.api.get_sessions" });
 	sessions.value = Array.isArray(data) ? data : [];
-	sessionName.value = (sessions.value.find((s) => s.is_today) || sessions.value[0] || {}).name || "";
+
+	if (sessionName.value && sessions.value.some((s) => s.name === sessionName.value)) {
+		return;
+	}
+
+	const todaySession = sessions.value.find((s) => s.is_today);
+	sessionName.value = todaySession ? todaySession.name : "";
 }
 
 async function loadRegister() {
-	if (!sessionName.value) return;
 	savedMessage.value = "";
+	saveError.value = "";
+	if (!sessionName.value) {
+		rows.value = [];
+		candidates.value = [];
+		cash.value = "";
+		fee.value = options.value.default_fee || 1.5;
+		return;
+	}
+
 	const data = await request({
 		url: "/api/method/easington_youth_club.api.get_register",
 		params: { session: sessionName.value },
 	});
-	const payload = data;
-	rows.value = payload.rows.map((row) => ({ ...row, paid: true }));
-	candidates.value = payload.candidates;
-	fee.value = payload.session.fee || 1.5;
-	cash.value = payload.session.cash_counted ?? "";
+	rows.value = data.rows.map((row) => ({ ...row, paid: true }));
+	candidates.value = data.candidates;
+	fee.value = data.session.fee || 1.5;
+	cash.value = data.session.cash_counted ?? "";
 }
 
-function setStatus(row, status) {
-	row.status = status;
+function pick(name) {
+	sessionName.value = name;
+	loadRegister();
 }
 
 function add(member) {
@@ -238,6 +360,82 @@ function remove(row) {
 	}
 }
 
+function openNewSession() {
+	formError.value = "";
+	form.value = {
+		name: "",
+		session_type: options.value.types[0] || "Junior Youth Club",
+		date: options.value.today || new Date().toISOString().slice(0, 10),
+		start_time: "18:30",
+		end_time: "20:00",
+		fee_per_attendee: options.value.default_fee || 1.5,
+		venue: options.value.default_venue || "",
+		lead_leader: "",
+		second_leader: "",
+		notes: "",
+	};
+	formOpen.value = true;
+}
+
+async function openEditSession() {
+	formError.value = "";
+	const data = await request({
+		url: "/api/method/easington_youth_club.api.get_register",
+		params: { session: sessionName.value },
+	});
+	const session = data.session;
+	form.value = {
+		name: session.name,
+		session_type: session.session_type,
+		date: session.date,
+		start_time: (session.start_time || "").slice(0, 5),
+		end_time: (session.end_time || "").slice(0, 5),
+		fee_per_attendee: session.fee,
+		venue: session.venue,
+		lead_leader: session.lead_leader,
+		second_leader: session.second_leader,
+		notes: session.notes,
+	};
+	formOpen.value = true;
+}
+
+async function submitSession() {
+	formError.value = "";
+	formSaving.value = true;
+	try {
+		const payload = { ...form.value };
+		const name = payload.name;
+		delete payload.name;
+		const result = name
+			? await call("easington_youth_club.api.update_session", { name, ...payload })
+			: await call("easington_youth_club.api.create_session", payload);
+		formOpen.value = false;
+		await loadSessions();
+		sessionName.value = result.name;
+		await loadRegister();
+	} catch (e) {
+		formError.value = e?.message || "Could not save the session.";
+	} finally {
+		formSaving.value = false;
+	}
+}
+
+async function removeSession() {
+	if (!window.confirm("Delete this session? This cannot be undone.")) return;
+	formSaving.value = true;
+	try {
+		await call("easington_youth_club.api.delete_session", { name: form.value.name });
+		formOpen.value = false;
+		sessionName.value = "";
+		await loadSessions();
+		await loadRegister();
+	} catch (e) {
+		formError.value = e?.message || "Could not delete the session.";
+	} finally {
+		formSaving.value = false;
+	}
+}
+
 async function save() {
 	saving.value = true;
 	savedMessage.value = "";
@@ -250,7 +448,6 @@ async function save() {
 		});
 		await loadSessions();
 		await loadRegister();
-		// Set after the reload, which clears the message.
 		savedMessage.value = `${result.expected_attendance} attending · ${money(result.expected_takings)} banked`;
 	} catch (e) {
 		saveError.value = e?.message || "Could not save the register.";
@@ -261,7 +458,7 @@ async function save() {
 
 onMounted(async () => {
 	try {
-		await loadSessions();
+		await Promise.all([loadOptions(), loadSessions()]);
 		await loadRegister();
 	} catch (e) {
 		loadError.value = e?.message || "Could not load the register. Are you signed in?";

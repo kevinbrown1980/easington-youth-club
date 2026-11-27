@@ -9,6 +9,7 @@ import MembersView from "./views/MembersView.vue";
 import MoneyView from "./views/MoneyView.vue";
 import ComplianceView from "./views/ComplianceView.vue";
 import GovernanceView from "./views/GovernanceView.vue";
+import WebsiteView from "./views/WebsiteView.vue";
 import "./style.css";
 
 setConfig("resourceFetcher", frappeRequest);
@@ -22,6 +23,7 @@ const router = createRouter({
 		{ path: "/money", name: "money", component: MoneyView },
 		{ path: "/compliance", name: "compliance", component: ComplianceView },
 		{ path: "/governance", name: "governance", component: GovernanceView },
+		{ path: "/website", name: "website", component: WebsiteView },
 	],
 });
 

@@ -5,28 +5,32 @@
 				v-model="search"
 				type="search"
 				placeholder="Search members…"
-				class="flex-1 rounded-full border border-navy/10 bg-white px-5 py-3 text-sm outline-none focus:border-teal"
+				class="field flex-1"
 				@input="debouncedLoad"
 			/>
+			<button class="btn-primary" @click="openNew">+ New member</button>
+		</div>
+
+		<div class="flex flex-wrap gap-2">
 			<button
-				class="rounded-full bg-teal px-5 py-3 text-sm font-bold text-white transition hover:bg-teal-dark"
-				@click="openNew"
+				v-for="filter in filters"
+				:key="filter.value"
+				class="rounded-full px-4 py-1.5 text-xs font-semibold transition"
+				:class="statusFilter === filter.value ? 'bg-navy text-white' : 'bg-white text-navy/60 border border-navy/10'"
+				@click="setFilter(filter.value)"
 			>
-				+ New member
+				{{ filter.label }}
 			</button>
 		</div>
 
-		<div class="overflow-hidden rounded-3xl border border-navy/10 bg-white">
+		<div class="card overflow-hidden">
 			<div v-if="loading" class="px-5 py-10 text-center text-sm text-navy/40">Loading…</div>
 			<div v-else-if="!members.length" class="px-5 py-10 text-center text-sm text-navy/40">
 				No members match that search.
 			</div>
 			<ul v-else class="divide-y divide-navy/5">
 				<li v-for="member in members" :key="member.name">
-					<button
-						class="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-teal/5"
-						@click="open(member.name)"
-					>
+					<button class="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-teal/5" @click="open(member.name)">
 						<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy/5 text-sm font-bold text-navy">
 							{{ initials(member.full_name) }}
 						</span>
@@ -36,114 +40,413 @@
 								{{ member.age_band || "—" }}<template v-if="member.guardian"> · {{ member.guardian }}</template>
 							</span>
 						</span>
-						<span class="rounded-full px-3 py-1 text-xs font-semibold" :class="statusClass(member.status)">
-							{{ member.status }}
-						</span>
+						<span class="chip" :class="statusClass(member.status)">{{ member.status }}</span>
 					</button>
 				</li>
 			</ul>
 		</div>
 
 		<!-- New member -->
-		<div v-if="showNew" class="fixed inset-0 z-20 flex justify-end bg-navy/30" @click.self="showNew = false">
-			<div class="h-full w-full max-w-md overflow-y-auto bg-cream p-6">
-				<h2 class="text-lg font-bold">New member</h2>
-				<p class="mt-1 text-sm text-navy/50">Just the basics — you can add more later.</p>
-
-				<div class="mt-5 space-y-3">
-					<input v-model="form.first_name" placeholder="First name" class="field" />
-					<input v-model="form.last_name" placeholder="Last name" class="field" />
-					<label class="block text-xs font-semibold uppercase tracking-wide text-navy/45">Date of birth</label>
-					<input v-model="form.date_of_birth" type="date" class="field" />
-					<input v-model="form.guardian_name" placeholder="Parent or carer name" class="field" />
-					<input v-model="form.guardian_mobile" placeholder="Their mobile" class="field" />
+		<Sheet :open="showNew" title="New member" subtitle="Just the basics — you can add more later." @close="showNew = false">
+			<div class="space-y-3">
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="field-label">First name</label>
+						<input v-model="newForm.first_name" class="field" />
+					</div>
+					<div>
+						<label class="field-label">Last name</label>
+						<input v-model="newForm.last_name" class="field" />
+					</div>
 				</div>
-
-				<div class="mt-6 flex gap-3">
-					<button
-						class="rounded-full bg-teal px-5 py-3 text-sm font-bold text-white hover:bg-teal-dark disabled:opacity-50"
-						:disabled="saving"
-						@click="create"
-					>
-						{{ saving ? "Saving…" : "Add member" }}
-					</button>
-					<button class="rounded-full px-4 py-3 text-sm font-semibold text-navy/60" @click="showNew = false">
-						Cancel
-					</button>
+				<div>
+					<label class="field-label">Date of birth</label>
+					<input v-model="newForm.date_of_birth" type="date" class="field" />
 				</div>
-				<p v-if="error" class="mt-3 text-sm text-coral">{{ error }}</p>
+				<div class="grid grid-cols-2 gap-3">
+					<div>
+						<label class="field-label">Parent or carer</label>
+						<input v-model="newForm.guardian_name" class="field" />
+					</div>
+					<div>
+						<label class="field-label">Their mobile</label>
+						<input v-model="newForm.guardian_mobile" class="field" />
+					</div>
+				</div>
+				<div>
+					<label class="field-label">Email</label>
+					<input v-model="newForm.guardian_email" type="email" class="field" />
+				</div>
 			</div>
-		</div>
+
+			<p v-if="newError" class="mt-3 text-sm text-coral">{{ newError }}</p>
+
+			<template #footer>
+				<div class="flex gap-3">
+					<button class="btn-primary" :disabled="newSaving" @click="create">
+						{{ newSaving ? "Saving…" : "Add member" }}
+					</button>
+					<button class="btn-ghost" @click="showNew = false">Cancel</button>
+				</div>
+			</template>
+		</Sheet>
 
 		<!-- Member detail -->
-		<div v-if="selected" class="fixed inset-0 z-20 flex justify-end bg-navy/30" @click.self="selected = null">
-			<div class="h-full w-full max-w-md overflow-y-auto bg-cream p-6">
-				<h2 class="text-xl font-bold">{{ selected.full_name }}</h2>
-				<p class="mt-1 text-sm text-navy/50">
-					{{ selected.age }} · {{ selected.age_band }} · {{ selected.status }}
-				</p>
-
-				<div class="mt-5 rounded-2xl border border-navy/10 bg-white p-4 text-sm">
-					<p class="text-xs font-semibold uppercase tracking-wide text-navy/45">Date of birth</p>
-					<p class="mt-1 font-medium">{{ selected.date_of_birth || "—" }}</p>
-					<p class="mt-3 text-xs font-semibold uppercase tracking-wide text-navy/45">Joined</p>
-					<p class="mt-1 font-medium">{{ selected.join_date || "—" }}</p>
+		<Sheet
+			:open="!!selected"
+			:title="selected?.full_name || 'Member'"
+			:subtitle="selected ? `${selected.age} · ${selected.age_band} · ${selected.status}` : ''"
+			@close="close"
+		>
+			<template v-if="selected">
+				<div class="mb-4 flex flex-wrap gap-1 rounded-full bg-navy/5 p-1">
+					<button
+						v-for="tab in tabs"
+						:key="tab.value"
+						class="rounded-full px-3 py-1.5 text-xs font-semibold transition"
+						:class="detailTab === tab.value ? 'bg-white text-navy shadow-sm' : 'text-navy/50'"
+						@click="detailTab = tab.value"
+					>
+						{{ tab.label }}
+					</button>
 				</div>
 
-				<div class="mt-4 rounded-2xl border border-navy/10 bg-white p-4">
-					<p class="text-xs font-semibold uppercase tracking-wide text-navy/45">Parents and carers</p>
-					<ul class="mt-2 space-y-2 text-sm">
-						<li v-for="g in selected.guardians" :key="g.full_name">
-							<span class="font-medium">{{ g.full_name }}</span>
-							<span class="text-navy/45"> · {{ g.mobile || "no number" }}</span>
-						</li>
-						<li v-if="!selected.guardians.length" class="text-navy/40">None recorded.</li>
-					</ul>
+				<!-- Details -->
+				<div v-if="detailTab === 'details'" class="space-y-3">
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">First name</label>
+							<input v-model="detailsForm.first_name" class="field" />
+						</div>
+						<div>
+							<label class="field-label">Last name</label>
+							<input v-model="detailsForm.last_name" class="field" />
+						</div>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">Date of birth</label>
+							<input v-model="detailsForm.date_of_birth" type="date" class="field" />
+						</div>
+						<div>
+							<label class="field-label">Status</label>
+							<select v-model="detailsForm.status" class="field">
+								<option v-for="status in statuses" :key="status" :value="status">{{ status }}</option>
+							</select>
+						</div>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">Joined</label>
+							<input v-model="detailsForm.join_date" type="date" class="field" />
+						</div>
+						<div>
+							<label class="field-label">School</label>
+							<input v-model="detailsForm.school" class="field" />
+						</div>
+					</div>
+					<div>
+						<label class="field-label">Address</label>
+						<textarea v-model="detailsForm.address" rows="2" class="field"></textarea>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">Postcode</label>
+							<input v-model="detailsForm.postcode" class="field" />
+						</div>
+					</div>
+					<div>
+						<label class="field-label">Notes</label>
+						<textarea v-model="detailsForm.notes" rows="3" class="field"></textarea>
+					</div>
+
+					<p v-if="detailError" class="text-sm text-coral">{{ detailError }}</p>
+					<p v-if="detailNote" class="text-sm text-teal">{{ detailNote }}</p>
 				</div>
 
-				<div class="mt-4 rounded-2xl border border-navy/10 bg-white p-4">
-					<p class="text-xs font-semibold uppercase tracking-wide text-navy/45">Consents</p>
-					<ul class="mt-2 space-y-1 text-sm">
-						<li v-for="c in selected.consents" :key="c.consent_type" class="flex justify-between gap-3">
-							<span>{{ c.consent_type }}</span>
-							<span :class="c.granted ? 'text-teal' : 'text-coral'" class="font-semibold">
-								{{ c.granted ? "Granted" : "Not given" }}
+				<!-- Guardians -->
+				<div v-else-if="detailTab === 'guardians'" class="space-y-3">
+					<div v-for="guardian in selected.guardians" :key="guardian.name" class="rounded-2xl border border-navy/10 bg-white p-4">
+						<div class="flex items-start gap-3">
+							<div class="min-w-0 flex-1">
+								<p class="font-semibold text-navy">{{ guardian.full_name }}</p>
+								<p class="text-xs text-navy/45">
+									{{ guardian.relationship || "Guardian" }} · {{ guardian.mobile || "no number" }}
+								</p>
+								<div class="mt-1.5 flex flex-wrap gap-1">
+									<span v-if="guardian.is_primary" class="chip bg-teal/10 text-teal">Primary</span>
+									<span v-if="guardian.can_collect" class="chip bg-navy/5 text-navy/60">Can collect</span>
+								</div>
+							</div>
+							<button class="text-xs font-semibold text-teal underline" @click="editGuardian(guardian)">Edit</button>
+							<button class="text-xs font-semibold text-coral underline" @click="removeGuardian(guardian)">Remove</button>
+						</div>
+					</div>
+
+					<p v-if="!selected.guardians.length && !showGuardianForm" class="text-sm text-navy/40">
+						No parents or carers recorded.
+					</p>
+
+					<button v-if="!showGuardianForm" class="btn-ghost w-full" @click="addGuardian">+ Add a parent or carer</button>
+
+					<div v-else class="rounded-2xl border border-teal/30 bg-white p-4">
+						<p class="mb-2 text-sm font-semibold text-navy">
+							{{ guardianForm.mode === "edit" ? "Edit guardian" : "New guardian" }}
+						</p>
+						<div class="space-y-3">
+							<div class="grid grid-cols-2 gap-3">
+								<div>
+									<label class="field-label">Name</label>
+									<input v-model="guardianForm.full_name" class="field" />
+								</div>
+								<div>
+									<label class="field-label">Relationship</label>
+									<select v-model="guardianForm.relationship" class="field">
+										<option v-for="rel in relationships" :key="rel" :value="rel">{{ rel }}</option>
+									</select>
+								</div>
+							</div>
+							<div class="grid grid-cols-2 gap-3">
+								<div>
+									<label class="field-label">Mobile</label>
+									<input v-model="guardianForm.mobile" class="field" />
+								</div>
+								<div>
+									<label class="field-label">Email</label>
+									<input v-model="guardianForm.email" type="email" class="field" />
+								</div>
+							</div>
+							<div class="flex flex-wrap gap-4 text-sm text-navy/70">
+								<label class="flex items-center gap-2">
+									<input v-model="guardianForm.is_primary" type="checkbox" class="h-4 w-4" /> Primary contact
+								</label>
+								<label class="flex items-center gap-2">
+									<input v-model="guardianForm.can_collect" type="checkbox" class="h-4 w-4" /> Can collect
+								</label>
+							</div>
+						</div>
+						<p v-if="guardianError" class="mt-2 text-sm text-coral">{{ guardianError }}</p>
+						<div class="mt-3 flex gap-2">
+							<button class="btn-primary !px-4 !py-2 text-xs" :disabled="guardianSaving" @click="saveGuardian">
+								{{ guardianSaving ? "Saving…" : "Save guardian" }}
+							</button>
+							<button class="btn-ghost !px-4 !py-2 text-xs" @click="showGuardianForm = false">Cancel</button>
+						</div>
+					</div>
+				</div>
+
+				<!-- Consents -->
+				<div v-else-if="detailTab === 'consents'" class="space-y-3">
+					<div v-for="consent in selected.consents" :key="consent.name" class="rounded-2xl border border-navy/10 bg-white p-4">
+						<div class="flex items-start gap-3">
+							<div class="min-w-0 flex-1">
+								<p class="font-semibold text-navy">{{ consent.consent_type }}</p>
+								<p class="text-xs text-navy/45">
+									<template v-if="consent.withdrawn_on">Withdrawn {{ prettyDate(consent.withdrawn_on) }}</template>
+									<template v-else-if="consent.granted">
+										Given {{ prettyDate(consent.granted_on) }}<template v-if="consent.granted_by"> by {{ consent.granted_by }}</template>
+									</template>
+									<template v-else>Not granted</template>
+									<template v-if="consent.expires_on"> · expires {{ prettyDate(consent.expires_on) }}</template>
+								</p>
+							</div>
+							<span class="chip" :class="consent.granted ? 'bg-teal/10 text-teal' : 'bg-coral/10 text-coral'">
+								{{ consent.granted ? "Granted" : "Not given" }}
 							</span>
-						</li>
-						<li v-if="!selected.consents.length" class="text-navy/40">No consents recorded.</li>
-					</ul>
+							<button
+								v-if="consent.granted"
+								class="text-xs font-semibold text-coral underline"
+								@click="withdraw(consent)"
+							>
+								Withdraw
+							</button>
+						</div>
+					</div>
+
+					<p v-if="!selected.consents.length && !showConsentForm" class="text-sm text-navy/40">
+						No consents recorded.
+					</p>
+
+					<button v-if="!showConsentForm" class="btn-ghost w-full" @click="openConsentForm">+ Record a consent</button>
+
+					<div v-else class="rounded-2xl border border-teal/30 bg-white p-4">
+						<p class="mb-2 text-sm font-semibold text-navy">Record consent</p>
+						<div class="space-y-3">
+							<div>
+								<label class="field-label">What does it cover?</label>
+								<select v-model="consentForm.consent_type" class="field">
+									<option v-for="type in selected.consent_types" :key="type" :value="type">{{ type }}</option>
+								</select>
+							</div>
+							<div class="grid grid-cols-2 gap-3">
+								<div>
+									<label class="field-label">Given by</label>
+									<input v-model="consentForm.granted_by" class="field" />
+								</div>
+								<div>
+									<label class="field-label">Relationship</label>
+									<input v-model="consentForm.relationship" class="field" />
+								</div>
+							</div>
+							<div class="grid grid-cols-2 gap-3">
+								<div>
+									<label class="field-label">Given on</label>
+									<input v-model="consentForm.granted_on" type="date" class="field" />
+								</div>
+								<div>
+									<label class="field-label">Expires</label>
+									<input v-model="consentForm.expires_on" type="date" class="field" />
+								</div>
+							</div>
+							<label class="flex items-center gap-2 text-sm text-navy/70">
+								<input v-model="consentForm.granted" type="checkbox" class="h-4 w-4" /> Consent granted
+							</label>
+							<div>
+								<label class="field-label">Notes</label>
+								<textarea v-model="consentForm.notes" rows="2" class="field"></textarea>
+							</div>
+						</div>
+						<p v-if="consentError" class="mt-2 text-sm text-coral">{{ consentError }}</p>
+						<div class="mt-3 flex gap-2">
+							<button class="btn-primary !px-4 !py-2 text-xs" :disabled="consentSaving" @click="saveConsent">
+								{{ consentSaving ? "Saving…" : "Save consent" }}
+							</button>
+							<button class="btn-ghost !px-4 !py-2 text-xs" @click="showConsentForm = false">Cancel</button>
+						</div>
+					</div>
 				</div>
 
-				<a
-					:href="`/app/member/${selected.name}`"
-					class="mt-5 inline-block text-sm font-semibold text-teal underline"
-				>
-					Edit in Desk →
-				</a>
-			</div>
-		</div>
+				<!-- Medical -->
+				<div v-else-if="detailTab === 'medical'" class="space-y-3">
+					<p class="rounded-2xl bg-sun/10 px-4 py-3 text-xs text-navy/60">
+						Only the designated safeguarding leads should see this. It is hidden from other leaders.
+					</p>
+					<div>
+						<label class="field-label">Allergies</label>
+						<textarea v-model="medicalForm.allergies" rows="2" class="field"></textarea>
+					</div>
+					<div>
+						<label class="field-label">Medical conditions</label>
+						<textarea v-model="medicalForm.medical_conditions" rows="2" class="field"></textarea>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">Medication</label>
+							<textarea v-model="medicalForm.medication" rows="2" class="field"></textarea>
+						</div>
+						<div>
+							<label class="field-label">Instructions</label>
+							<textarea v-model="medicalForm.medication_instructions" rows="2" class="field"></textarea>
+						</div>
+					</div>
+					<div>
+						<label class="field-label">Additional needs</label>
+						<textarea v-model="medicalForm.additional_needs" rows="2" class="field"></textarea>
+					</div>
+					<div class="grid grid-cols-2 gap-3">
+						<div>
+							<label class="field-label">Doctor</label>
+							<input v-model="medicalForm.doctor_name" class="field" />
+						</div>
+						<div>
+							<label class="field-label">Doctor's phone</label>
+							<input v-model="medicalForm.doctor_phone" class="field" />
+						</div>
+					</div>
+					<label class="flex items-center gap-2 text-sm text-navy/70">
+						<input v-model="medicalForm.consent_to_emergency_treatment" type="checkbox" class="h-4 w-4" />
+						Consent to emergency treatment
+					</label>
+
+					<p v-if="medicalNote" class="text-sm text-teal">{{ medicalNote }}</p>
+				</div>
+			</template>
+
+			<template #footer>
+				<div class="flex items-center gap-3">
+					<button v-if="detailTab === 'details'" class="btn-primary" :disabled="detailSaving" @click="saveDetails">
+						{{ detailSaving ? "Saving…" : "Save changes" }}
+					</button>
+					<button v-if="detailTab === 'medical'" class="btn-primary" :disabled="medicalSaving" @click="saveMedical">
+						{{ medicalSaving ? "Saving…" : "Save medical notes" }}
+					</button>
+					<a
+						v-if="selected"
+						:href="`/app/member/${selected.name}`"
+						class="ml-auto text-xs font-semibold text-navy/40 underline"
+					>
+						Open in Desk →
+					</a>
+				</div>
+			</template>
+		</Sheet>
 	</div>
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
+import { prettyDate } from "../format";
+import Sheet from "../components/Sheet.vue";
 
 const members = ref([]);
 const search = ref("");
+const statusFilter = ref("");
 const loading = ref(true);
-const showNew = ref(false);
-const saving = ref(false);
-const error = ref("");
-const selected = ref(null);
 
-const form = ref({
+const showNew = ref(false);
+const newSaving = ref(false);
+const newError = ref("");
+const newForm = ref({
 	first_name: "",
 	last_name: "",
 	date_of_birth: "",
 	guardian_name: "",
 	guardian_mobile: "",
+	guardian_email: "",
+});
+
+const selected = ref(null);
+const detailTab = ref("details");
+const detailsForm = ref({});
+const detailSaving = ref(false);
+const detailError = ref("");
+const detailNote = ref("");
+
+const showGuardianForm = ref(false);
+const guardianSaving = ref(false);
+const guardianError = ref("");
+const guardianForm = ref({});
+
+const showConsentForm = ref(false);
+const consentSaving = ref(false);
+const consentError = ref("");
+const consentForm = ref({});
+
+const medicalForm = ref({});
+const medicalSaving = ref(false);
+const medicalNote = ref("");
+
+const filters = [
+	{ label: "Everyone", value: "" },
+	{ label: "Active", value: "Active" },
+	{ label: "Waiting list", value: "Waiting List" },
+	{ label: "Left", value: "Left" },
+	{ label: "Enquiries", value: "Enquiry" },
+];
+
+const statuses = ["Enquiry", "Waiting List", "Active", "Left"];
+const relationships = ["Parent", "Mother", "Father", "Carer", "Grandparent", "Guardian", "Other"];
+
+const tabs = computed(() => {
+	const base = [
+		{ label: "Details", value: "details" },
+		{ label: "Guardians", value: "guardians" },
+		{ label: "Consents", value: "consents" },
+	];
+	if (selected.value?.can_edit_medical) base.push({ label: "Medical", value: "medical" });
+	return base;
 });
 
 let timer;
@@ -169,12 +472,17 @@ function statusClass(status) {
 	return "bg-navy/5 text-navy/60";
 }
 
+function setFilter(value) {
+	statusFilter.value = value;
+	load();
+}
+
 async function load() {
 	loading.value = true;
 	try {
 		const data = await request({
 			url: "/api/method/easington_youth_club.api.get_members",
-			params: { search: search.value },
+			params: { search: search.value, status: statusFilter.value },
 		});
 		members.value = Array.isArray(data) ? data : [];
 	} finally {
@@ -182,51 +490,277 @@ async function load() {
 	}
 }
 
+async function refreshSelected() {
+	if (!selected.value) return;
+	selected.value = await request({
+		url: "/api/method/easington_youth_club.api.get_member",
+		params: { name: selected.value.name },
+	});
+	initForms(selected.value);
+}
+
+function initForms(member) {
+	detailsForm.value = {
+		first_name: member.first_name,
+		last_name: member.last_name,
+		date_of_birth: member.date_of_birth,
+		status: member.status,
+		join_date: member.join_date,
+		school: member.school || "",
+		address: member.address || "",
+		postcode: member.postcode || "",
+		notes: member.notes || "",
+	};
+	medicalForm.value = {
+		allergies: member.medical?.allergies || "",
+		medical_conditions: member.medical?.medical_conditions || "",
+		medication: member.medical?.medication || "",
+		medication_instructions: member.medical?.medication_instructions || "",
+		additional_needs: member.medical?.additional_needs || "",
+		doctor_name: member.medical?.doctor_name || "",
+		doctor_phone: member.medical?.doctor_phone || "",
+		consent_to_emergency_treatment: !!member.medical?.consent_to_emergency_treatment,
+	};
+}
+
 async function open(name) {
+	detailTab.value = "details";
+	detailError.value = "";
+	detailNote.value = "";
+	showGuardianForm.value = false;
+	showConsentForm.value = false;
+	medicalNote.value = "";
 	selected.value = await request({
 		url: "/api/method/easington_youth_club.api.get_member",
 		params: { name },
 	});
+	initForms(selected.value);
+}
+
+function close() {
+	selected.value = null;
 }
 
 function openNew() {
-	error.value = "";
-	form.value = { first_name: "", last_name: "", date_of_birth: "", guardian_name: "", guardian_mobile: "" };
+	newError.value = "";
+	newForm.value = {
+		first_name: "",
+		last_name: "",
+		date_of_birth: "",
+		guardian_name: "",
+		guardian_mobile: "",
+		guardian_email: "",
+	};
 	showNew.value = true;
 }
 
 async function create() {
-	error.value = "";
-	saving.value = true;
+	newError.value = "";
+	newSaving.value = true;
 	try {
-		await request({
+		const result = await request({
 			url: "/api/method/easington_youth_club.api.create_member",
 			method: "POST",
-			params: form.value,
+			params: newForm.value,
 		});
 		showNew.value = false;
 		await load();
+		await open(result.name);
 	} catch (e) {
-		error.value = e?.message || "Could not add that member.";
+		newError.value = e?.message || "Could not add that member.";
 	} finally {
-		saving.value = false;
+		newSaving.value = false;
+	}
+}
+
+async function saveDetails() {
+	detailError.value = "";
+	detailNote.value = "";
+	detailSaving.value = true;
+	try {
+		await request({
+			url: "/api/method/easington_youth_club.api.update_member",
+			method: "POST",
+			params: { name: selected.value.name, ...detailsForm.value },
+		});
+		await refreshSelected();
+		await load();
+		detailNote.value = "Saved.";
+	} catch (e) {
+		detailError.value = e?.message || "Could not save those details.";
+	} finally {
+		detailSaving.value = false;
+	}
+}
+
+function addGuardian() {
+	guardianError.value = "";
+	guardianForm.value = {
+		mode: "add",
+		name: "",
+		full_name: "",
+		relationship: "Parent",
+		mobile: "",
+		email: "",
+		is_primary: false,
+		can_collect: true,
+	};
+	showGuardianForm.value = true;
+}
+
+function editGuardian(guardian) {
+	guardianError.value = "";
+	guardianForm.value = {
+		mode: "edit",
+		name: guardian.name,
+		full_name: guardian.full_name,
+		relationship: guardian.relationship || "Parent",
+		mobile: guardian.mobile || "",
+		email: guardian.email || "",
+		is_primary: !!guardian.is_primary,
+		can_collect: !!guardian.can_collect,
+	};
+	showGuardianForm.value = true;
+}
+
+async function saveGuardian() {
+	guardianError.value = "";
+	guardianSaving.value = true;
+	const form = guardianForm.value;
+	try {
+		if (form.mode === "edit") {
+			await request({
+				url: "/api/method/easington_youth_club.api.update_guardian",
+				method: "POST",
+				params: {
+					name: form.name,
+					full_name: form.full_name,
+					relationship: form.relationship,
+					mobile: form.mobile,
+					email: form.email,
+				},
+			});
+			await request({
+				url: "/api/method/easington_youth_club.api.set_member_guardian_flags",
+				method: "POST",
+				params: {
+					member: selected.value.name,
+					guardian: form.name,
+					is_primary: form.is_primary ? 1 : 0,
+					can_collect: form.can_collect ? 1 : 0,
+				},
+			});
+		} else {
+			await request({
+				url: "/api/method/easington_youth_club.api.add_member_guardian",
+				method: "POST",
+				params: {
+					member: selected.value.name,
+					full_name: form.full_name,
+					relationship: form.relationship,
+					mobile: form.mobile,
+					email: form.email,
+					is_primary: form.is_primary ? 1 : 0,
+					can_collect: form.can_collect ? 1 : 0,
+				},
+			});
+		}
+		showGuardianForm.value = false;
+		await refreshSelected();
+		await load();
+	} catch (e) {
+		guardianError.value = e?.message || "Could not save the guardian.";
+	} finally {
+		guardianSaving.value = false;
+	}
+}
+
+async function removeGuardian(guardian) {
+	if (!window.confirm(`Remove ${guardian.full_name} from this member?`)) return;
+	try {
+		await request({
+			url: "/api/method/easington_youth_club.api.remove_member_guardian",
+			method: "POST",
+			params: { member: selected.value.name, guardian: guardian.name },
+		});
+		await refreshSelected();
+		await load();
+	} catch (e) {
+		guardianError.value = e?.message || "Could not remove the guardian.";
+	}
+}
+
+function openConsentForm() {
+	consentError.value = "";
+	consentForm.value = {
+		consent_type: selected.value.consent_types[0] || "",
+		granted: true,
+		granted_by: selected.value.guardians[0]?.full_name || "",
+		relationship: selected.value.guardians[0]?.relationship || "Parent",
+		granted_on: new Date().toISOString().slice(0, 10),
+		expires_on: "",
+		notes: "",
+	};
+	showConsentForm.value = true;
+}
+
+async function saveConsent() {
+	consentError.value = "";
+	consentSaving.value = true;
+	try {
+		await request({
+			url: "/api/method/easington_youth_club.api.add_consent",
+			method: "POST",
+			params: {
+				member: selected.value.name,
+				...consentForm.value,
+				granted: consentForm.value.granted ? 1 : 0,
+			},
+		});
+		showConsentForm.value = false;
+		await refreshSelected();
+	} catch (e) {
+		consentError.value = e?.message || "Could not record that consent.";
+	} finally {
+		consentSaving.value = false;
+	}
+}
+
+async function withdraw(consent) {
+	if (!window.confirm(`Withdraw consent for ${consent.consent_type}?`)) return;
+	try {
+		await request({
+			url: "/api/method/easington_youth_club.api.withdraw_consent",
+			method: "POST",
+			params: { name: consent.name },
+		});
+		await refreshSelected();
+	} catch (e) {
+		consentError.value = e?.message || "Could not withdraw that consent.";
+	}
+}
+
+async function saveMedical() {
+	medicalNote.value = "";
+	medicalSaving.value = true;
+	try {
+		await request({
+			url: "/api/method/easington_youth_club.api.save_medical",
+			method: "POST",
+			params: {
+				member: selected.value.name,
+				...medicalForm.value,
+				consent_to_emergency_treatment: medicalForm.value.consent_to_emergency_treatment ? 1 : 0,
+			},
+		});
+		await refreshSelected();
+		medicalNote.value = "Saved.";
+	} catch (e) {
+		medicalNote.value = e?.message || "Could not save the medical notes.";
+	} finally {
+		medicalSaving.value = false;
 	}
 }
 
 onMounted(load);
 </script>
-
-<style scoped>
-.field {
-	width: 100%;
-	border-radius: 14px;
-	border: 1px solid rgba(23, 33, 58, 0.1);
-	background: #fff;
-	padding: 12px 16px;
-	font-size: 14px;
-	outline: none;
-}
-.field:focus {
-	border-color: #00a6a6;
-}
-</style>

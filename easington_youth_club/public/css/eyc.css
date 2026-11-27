@@ -1,0 +1,6 @@
+/* Keep the desk focused on the club.
+   The desk adds a shortcut tile for the framework ("Framework" / Build).
+   It stays reachable at /desk/build for administrators, but it isn't an app. */
+.icons .desktop-icon:has(a[data-original-title="Framework"]) {
+	display: none;
+}

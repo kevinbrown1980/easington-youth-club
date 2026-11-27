@@ -1,0 +1,169 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "EYC-CON-.####",
+ "creation": "2026-11-27 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "member",
+  "member_name",
+  "column_break_meta",
+  "consent_type",
+  "granted",
+  "section_signed",
+  "granted_by",
+  "relationship",
+  "granted_on",
+  "expires_on",
+  "column_break_signed",
+  "withdrawn_on",
+  "document",
+  "section_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Member",
+   "options": "Member",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "member.full_name",
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Member Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "consent_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Consent Type",
+   "options": "Photography & Video\nMedical & Emergency\nData Processing\nOff-site Trips\nTransport\nOther",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Untick when consent is withheld or later withdrawn. Withdrawing photo consent must not affect membership.",
+   "fieldname": "granted",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Granted"
+  },
+  {
+   "fieldname": "section_signed",
+   "fieldtype": "Section Break",
+   "label": "Given By"
+  },
+  {
+   "description": "Name of the parent, carer or young person who gave consent.",
+   "fieldname": "granted_by",
+   "fieldtype": "Data",
+   "label": "Granted By"
+  },
+  {
+   "fieldname": "relationship",
+   "fieldtype": "Data",
+   "label": "Relationship"
+  },
+  {
+   "default": "Today",
+   "fieldname": "granted_on",
+   "fieldtype": "Date",
+   "label": "Granted On"
+  },
+  {
+   "fieldname": "expires_on",
+   "fieldtype": "Date",
+   "label": "Expires On"
+  },
+  {
+   "fieldname": "column_break_signed",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "withdrawn_on",
+   "fieldtype": "Date",
+   "label": "Withdrawn On"
+  },
+  {
+   "description": "Signed form, scan or photograph.",
+   "fieldname": "document",
+   "fieldtype": "Attach",
+   "label": "Signed Form"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easington Youth Club",
+ "name": "Member Consent",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Club Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Youth Club Leader",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Trustee"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

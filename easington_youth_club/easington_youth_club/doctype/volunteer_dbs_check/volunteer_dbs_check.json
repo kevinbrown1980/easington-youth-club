@@ -1,0 +1,80 @@
+{
+ "actions": [],
+ "creation": "2026-11-27 15:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "certificate_number",
+  "outcome",
+  "issue_date",
+  "expiry_date",
+  "update_service",
+  "copy_uploaded_on",
+  "copy_destroyed_on",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "certificate_number",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Certificate Number"
+  },
+  {
+   "default": "Pending",
+   "fieldname": "outcome",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Outcome",
+   "options": "Pending\nClear\nNot clear"
+  },
+  {
+   "fieldname": "issue_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Issued"
+  },
+  {
+   "description": "When the club will re-check. DBS certificates do not expire, but the club re-checks on a fixed cycle.",
+   "fieldname": "expiry_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Re-check Due"
+  },
+  {
+   "fieldname": "update_service",
+   "fieldtype": "Check",
+   "label": "On Update Service"
+  },
+  {
+   "description": "Date the certificate copy was uploaded. Copies must be destroyed after six months.",
+   "fieldname": "copy_uploaded_on",
+   "fieldtype": "Date",
+   "label": "Copy Uploaded On"
+  },
+  {
+   "fieldname": "copy_destroyed_on",
+   "fieldtype": "Date",
+   "label": "Copy Destroyed On"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-11-27 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easington Youth Club",
+ "name": "Volunteer DBS Check",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0
+}

@@ -1,0 +1,189 @@
+{
+ "actions": [],
+ "autoname": "field:member",
+ "creation": "2026-11-27 14:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "member",
+  "member_name",
+  "column_break_meta",
+  "last_reviewed_on",
+  "reviewed_by",
+  "section_medical",
+  "allergies",
+  "medical_conditions",
+  "column_break_medical",
+  "medication",
+  "medication_instructions",
+  "section_support",
+  "additional_needs",
+  "section_emergency",
+  "consent_to_emergency_treatment",
+  "doctor_name",
+  "column_break_emergency",
+  "doctor_phone",
+  "section_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "member",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Member",
+   "options": "Member",
+   "reqd": 1,
+   "unique": 1
+  },
+  {
+   "fetch_from": "member.full_name",
+   "fieldname": "member_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Member Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_reviewed_on",
+   "fieldtype": "Date",
+   "label": "Last Reviewed On"
+  },
+  {
+   "fieldname": "reviewed_by",
+   "fieldtype": "Link",
+   "label": "Reviewed By",
+   "options": "User"
+  },
+  {
+   "fieldname": "section_medical",
+   "fieldtype": "Section Break",
+   "label": "Medical"
+  },
+  {
+   "description": "Allergies including food, medication and environmental triggers.",
+   "fieldname": "allergies",
+   "fieldtype": "Small Text",
+   "label": "Allergies"
+  },
+  {
+   "fieldname": "medical_conditions",
+   "fieldtype": "Small Text",
+   "label": "Medical Conditions"
+  },
+  {
+   "fieldname": "column_break_medical",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "medication",
+   "fieldtype": "Small Text",
+   "label": "Medication"
+  },
+  {
+   "fieldname": "medication_instructions",
+   "fieldtype": "Small Text",
+   "label": "Medication Instructions"
+  },
+  {
+   "fieldname": "section_support",
+   "fieldtype": "Section Break",
+   "label": "Support Needs"
+  },
+  {
+   "description": "Anything a session leader needs to know to include this young person fully.",
+   "fieldname": "additional_needs",
+   "fieldtype": "Small Text",
+   "label": "Additional Needs"
+  },
+  {
+   "fieldname": "section_emergency",
+   "fieldtype": "Section Break",
+   "label": "Emergency"
+  },
+  {
+   "default": "0",
+   "fieldname": "consent_to_emergency_treatment",
+   "fieldtype": "Check",
+   "label": "Consent to Emergency Treatment"
+  },
+  {
+   "fieldname": "doctor_name",
+   "fieldtype": "Data",
+   "label": "GP Name"
+  },
+  {
+   "fieldname": "column_break_emergency",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "doctor_phone",
+   "fieldtype": "Data",
+   "label": "GP Phone",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easington Youth Club",
+ "name": "Member Medical Record",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Designated Safeguarding Lead",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trustee Safeguarding Lead",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -11,15 +11,15 @@ app_license = "mit"
 # required_apps = []
 
 # Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "easington_youth_club",
-# 		"logo": "/assets/easington_youth_club/logo.png",
-# 		"title": "Easington Youth Club",
-# 		"route": "/easington_youth_club",
-# 		"has_permission": "easington_youth_club.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "easington_youth_club",
+		"logo": "/assets/easington_youth_club/images/eyc-logo.png",
+		"title": "EYC",
+		"route": "/app/easington-youth-club",
+		"has_permission": "easington_youth_club.permissions.check_app_permission",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
@@ -34,7 +34,7 @@ app_license = "mit"
 # ------------------
 
 # include js, css files in header of desk.html
-# app_include_css = "/assets/easington_youth_club/css/easington_youth_club.css"
+app_include_css = "/assets/easington_youth_club/css/eyc.css"
 # app_include_js = "/assets/easington_youth_club/js/easington_youth_club.js"
 
 # include js, css files in header of web template
@@ -52,7 +52,7 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {"Club Session": "public/js/club_session.js"}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_kanban_js = {"doctype" : "public/js/doctype_kanban.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -96,7 +96,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "easington_youth_club.install.before_install"
-# after_install = "easington_youth_club.install.after_install"
+after_install = "easington_youth_club.install.after_install"
 
 # Uninstallation
 # ------------
@@ -170,23 +170,14 @@ app_license = "mit"
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"easington_youth_club.tasks.all"
-# 	],
-# 	"daily": [
-# 		"easington_youth_club.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"easington_youth_club.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"easington_youth_club.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"easington_youth_club.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"daily": [
+		"easington_youth_club.tasks.daily"
+	],
+	"monthly": [
+		"easington_youth_club.tasks.monthly"
+	],
+}
 
 # Testing
 # -------

@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "autoname": "RET-.####",
+ "creation": "2026-11-27 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "record_type",
+  "description",
+  "column_break_meta",
+  "anchor_field",
+  "enabled",
+  "section_rule",
+  "retention_value",
+  "retention_unit",
+  "disposal",
+  "section_basis",
+  "basis"
+ ],
+ "fields": [
+  {
+   "fieldname": "record_type",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Record Type",
+   "options": "DocType",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Description",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "The date field the retention period counts from, e.g. left_date.",
+   "fieldname": "anchor_field",
+   "fieldtype": "Data",
+   "label": "Count From Field",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Enabled"
+  },
+  {
+   "description": "Optional field that marks a record as already handled, e.g. copy_destroyed_on.",
+   "fieldname": "stop_field",
+   "fieldtype": "Data",
+   "label": "Handled Field"
+  },
+  {
+   "fieldname": "section_rule",
+   "fieldtype": "Section Break",
+   "label": "Rule"
+  },
+  {
+   "fieldname": "retention_value",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Keep For",
+   "reqd": 1
+  },
+  {
+   "default": "Years",
+   "fieldname": "retention_unit",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Unit",
+   "options": "Days\nMonths\nYears"
+  },
+  {
+   "default": "Review",
+   "description": "What happens when the period ends. Nothing is deleted automatically.",
+   "fieldname": "disposal",
+   "fieldtype": "Select",
+   "label": "On Expiry",
+   "options": "Review\nDelete\nAnonymise"
+  },
+  {
+   "fieldname": "section_basis",
+   "fieldtype": "Section Break",
+   "label": "Basis"
+  },
+  {
+   "description": "Why the club keeps this, e.g. the policy or legal requirement.",
+   "fieldname": "basis",
+   "fieldtype": "Small Text",
+   "label": "Basis"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easington Youth Club",
+ "name": "Retention Rule",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trustee",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Designated Safeguarding Lead"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,212 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "autoname": "EYC-VOL-.####",
+ "creation": "2026-11-27 15:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "full_name",
+  "status",
+  "column_break_person",
+  "email",
+  "mobile",
+  "date_of_birth",
+  "section_role",
+  "primary_role",
+  "is_child_facing",
+  "user",
+  "column_break_role",
+  "start_date",
+  "end_date",
+  "supervisor",
+  "section_dbs",
+  "dbs_checks",
+  "section_training",
+  "training",
+  "section_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "full_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Full Name",
+   "reqd": 1
+  },
+  {
+   "default": "Applicant",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Applicant\nIn Training\nActive\nInactive\nLeft",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_person",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "mobile",
+   "fieldtype": "Data",
+   "label": "Mobile",
+   "options": "Phone"
+  },
+  {
+   "fieldname": "date_of_birth",
+   "fieldtype": "Date",
+   "label": "Date of Birth"
+  },
+  {
+   "fieldname": "section_role",
+   "fieldtype": "Section Break",
+   "label": "Role"
+  },
+  {
+   "fieldname": "primary_role",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Primary Role",
+   "options": "\nYouth Club Leader\nAssistant Leader\nDofE Leader\nTrustee\nManagement Committee\nGeneral Volunteer",
+   "reqd": 1
+  },
+  {
+   "default": "1",
+   "description": "Child-facing roles need a clear enhanced DBS before working with young people.",
+   "fieldname": "is_child_facing",
+   "fieldtype": "Check",
+   "label": "Child Facing"
+  },
+  {
+   "description": "Link to the desk login, so access can be removed when they leave.",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "label": "User Account",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_role",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Started"
+  },
+  {
+   "depends_on": "eval:doc.status=='Left'",
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "Left On"
+  },
+  {
+   "fieldname": "supervisor",
+   "fieldtype": "Link",
+   "label": "Supervisor",
+   "options": "Volunteer"
+  },
+  {
+   "fieldname": "section_dbs",
+   "fieldtype": "Section Break",
+   "label": "DBS"
+  },
+  {
+   "fieldname": "dbs_checks",
+   "fieldtype": "Table",
+   "label": "DBS Checks",
+   "options": "Volunteer DBS Check"
+  },
+  {
+   "fieldname": "section_training",
+   "fieldtype": "Section Break",
+   "label": "Training"
+  },
+  {
+   "fieldname": "training",
+   "fieldtype": "Table",
+   "label": "Training",
+   "options": "Volunteer Training"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 15:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Easington Youth Club",
+ "name": "Volunteer",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Club Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Designated Safeguarding Lead",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trustee"
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Management Committee"
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "full_name",
+ "track_changes": 1
+}

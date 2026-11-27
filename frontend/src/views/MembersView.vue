@@ -8,7 +8,8 @@
 				class="field flex-1"
 				@input="debouncedLoad"
 			/>
-			<button class="btn-primary" @click="openNew">+ New member</button>
+			<button v-if="canManage" class="btn-ghost" @click="openImport">Import</button>
+			<button v-if="canManage" class="btn-primary" @click="openNew">+ New member</button>
 		</div>
 
 		<div class="flex flex-wrap gap-2">
@@ -31,7 +32,13 @@
 			<ul v-else class="divide-y divide-navy/5">
 				<li v-for="member in members" :key="member.name">
 					<button class="flex w-full items-center gap-3 px-5 py-4 text-left transition hover:bg-teal/5" @click="open(member.name)">
-						<span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy/5 text-sm font-bold text-navy">
+						<img
+							v-if="member.photo"
+							:src="member.photo"
+							alt=""
+							class="h-10 w-10 shrink-0 rounded-full object-cover"
+						/>
+						<span v-else class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy/5 text-sm font-bold text-navy">
 							{{ initials(member.full_name) }}
 						</span>
 						<span class="min-w-0 flex-1">
@@ -113,6 +120,30 @@
 
 				<!-- Details -->
 				<div v-if="detailTab === 'details'" class="space-y-3">
+					<div class="flex items-center gap-4">
+						<img
+							v-if="selected.photo"
+							:src="selected.photo"
+							alt=""
+							class="h-20 w-20 shrink-0 rounded-full object-cover"
+						/>
+						<span
+							v-else
+							class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-navy/5 text-xl font-bold text-navy"
+						>
+							{{ initials(selected.full_name) }}
+						</span>
+						<div v-if="canEditMember">
+							<input ref="photoInput" type="file" accept="image/*" class="hidden" @change="uploadPhoto" />
+							<button class="btn-ghost !px-4 !py-2 text-xs" :disabled="photoUploading" @click="pickPhoto">
+								{{ photoUploading ? "Uploading…" : selected.photo ? "Change photo" : "Add photo" }}
+							</button>
+							<p class="mt-1 text-[11px] text-navy/40">Internal identification only — never shown on the website.</p>
+							<p v-if="photoError" class="text-xs text-coral">{{ photoError }}</p>
+						</div>
+					</div>
+
+					<fieldset :disabled="!canEditMember" class="space-y-3">
 					<div class="grid grid-cols-2 gap-3">
 						<div>
 							<label class="field-label">First name</label>
@@ -159,7 +190,9 @@
 						<label class="field-label">Notes</label>
 						<textarea v-model="detailsForm.notes" rows="3" class="field"></textarea>
 					</div>
+					</fieldset>
 
+					<p v-if="!canEditMember" class="text-xs text-navy/40">Read only. Ask the club manager to change these details.</p>
 					<p v-if="detailError" class="text-sm text-coral">{{ detailError }}</p>
 					<p v-if="detailNote" class="text-sm text-teal">{{ detailNote }}</p>
 				</div>
@@ -178,8 +211,8 @@
 									<span v-if="guardian.can_collect" class="chip bg-navy/5 text-navy/60">Can collect</span>
 								</div>
 							</div>
-							<button class="text-xs font-semibold text-teal underline" @click="editGuardian(guardian)">Edit</button>
-							<button class="text-xs font-semibold text-coral underline" @click="removeGuardian(guardian)">Remove</button>
+							<button v-if="canEditMember" class="text-xs font-semibold text-teal underline" @click="editGuardian(guardian)">Edit</button>
+							<button v-if="canEditMember" class="text-xs font-semibold text-coral underline" @click="removeGuardian(guardian)">Remove</button>
 						</div>
 					</div>
 
@@ -187,7 +220,7 @@
 						No parents or carers recorded.
 					</p>
 
-					<button v-if="!showGuardianForm" class="btn-ghost w-full" @click="addGuardian">+ Add a parent or carer</button>
+					<button v-if="!showGuardianForm && canEditMember" class="btn-ghost w-full" @click="addGuardian">+ Add a parent or carer</button>
 
 					<div v-else class="rounded-2xl border border-teal/30 bg-white p-4">
 						<p class="mb-2 text-sm font-semibold text-navy">
@@ -254,7 +287,7 @@
 								{{ consent.granted ? "Granted" : "Not given" }}
 							</span>
 							<button
-								v-if="consent.granted"
+								v-if="consent.granted && canConsent"
 								class="text-xs font-semibold text-coral underline"
 								@click="withdraw(consent)"
 							>
@@ -267,7 +300,7 @@
 						No consents recorded.
 					</p>
 
-					<button v-if="!showConsentForm" class="btn-ghost w-full" @click="openConsentForm">+ Record a consent</button>
+					<button v-if="!showConsentForm && canConsent" class="btn-ghost w-full" @click="openConsentForm">+ Record a consent</button>
 
 					<div v-else class="rounded-2xl border border-teal/30 bg-white p-4">
 						<p class="mb-2 text-sm font-semibold text-navy">Record consent</p>
@@ -364,19 +397,68 @@
 
 			<template #footer>
 				<div class="flex items-center gap-3">
-					<button v-if="detailTab === 'details'" class="btn-primary" :disabled="detailSaving" @click="saveDetails">
+					<button v-if="detailTab === 'details' && canEditMember" class="btn-primary" :disabled="detailSaving" @click="saveDetails">
 						{{ detailSaving ? "Saving…" : "Save changes" }}
 					</button>
 					<button v-if="detailTab === 'medical'" class="btn-primary" :disabled="medicalSaving" @click="saveMedical">
 						{{ medicalSaving ? "Saving…" : "Save medical notes" }}
 					</button>
 					<a
-						v-if="selected"
+						v-if="selected && access.desk"
 						:href="`/app/member/${selected.name}`"
 						class="ml-auto text-xs font-semibold text-navy/40 underline"
 					>
 						Open in Desk →
 					</a>
+				</div>
+			</template>
+		</Sheet>
+
+		<!-- Import members -->
+		<Sheet
+			:open="showImport"
+			title="Import members"
+			subtitle="Paste a CSV or choose a file. Existing names and dates of birth are skipped."
+			@close="showImport = false"
+		>
+			<div class="space-y-3">
+				<p class="text-sm text-navy/55">
+					Header row:
+					<span class="font-mono text-[11px]">first_name, last_name, date_of_birth, guardian_name, guardian_mobile, consent_photo</span>
+					— other columns are optional.
+				</p>
+				<input type="file" accept=".csv,text/csv" class="field" @change="loadImportFile" />
+				<textarea
+					v-model="importText"
+					rows="10"
+					class="field font-mono text-xs"
+					placeholder="first_name,last_name,date_of_birth,status,guardian_name,guardian_mobile,consent_photo&#10;Alfie,Wright,2016-03-14,Active,Sarah Wright,07700 900101,yes"
+				></textarea>
+				<p class="text-xs text-navy/40">
+					Dates must be YYYY-MM-DD. Consents accept yes/no. Guardians are matched on name and mobile.
+				</p>
+			</div>
+
+			<div v-if="importResult" class="mt-4 rounded-2xl bg-teal/5 p-4 text-sm">
+				<p>
+					<strong>{{ importResult.created }}</strong> created,
+					<strong>{{ importResult.skipped }}</strong> skipped.
+				</p>
+				<ul v-if="importResult.errors.length" class="mt-2 space-y-1 text-xs text-coral">
+					<li v-for="error in importResult.errors" :key="error.row">
+						Row {{ error.row }} ({{ error.name }}): {{ error.error }}
+					</li>
+				</ul>
+			</div>
+
+			<p v-if="importError" class="mt-3 text-sm text-coral">{{ importError }}</p>
+
+			<template #footer>
+				<div class="flex gap-3">
+					<button class="btn-primary" :disabled="importSaving" @click="runImport">
+						{{ importSaving ? "Importing…" : "Import members" }}
+					</button>
+					<button class="btn-ghost" @click="showImport = false">Close</button>
 				</div>
 			</template>
 		</Sheet>
@@ -387,7 +469,9 @@
 import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
-import { prettyDate } from "../format";
+import { access, can } from "../access";
+import { parseCsv, prettyDate } from "../format";
+import { uploadFile } from "../upload";
 import Sheet from "../components/Sheet.vue";
 
 const members = ref([]);
@@ -427,6 +511,20 @@ const consentForm = ref({});
 const medicalForm = ref({});
 const medicalSaving = ref(false);
 const medicalNote = ref("");
+
+const photoInput = ref(null);
+const photoUploading = ref(false);
+const photoError = ref("");
+
+const showImport = ref(false);
+const importText = ref("");
+const importSaving = ref(false);
+const importError = ref("");
+const importResult = ref(null);
+
+const canManage = computed(() => can("members", "create"));
+const canEditMember = computed(() => can("members", "manage"));
+const canConsent = computed(() => can("members", "consent"));
 
 const filters = [
 	{ label: "Everyone", value: "" },
@@ -759,6 +857,75 @@ async function saveMedical() {
 		medicalNote.value = e?.message || "Could not save the medical notes.";
 	} finally {
 		medicalSaving.value = false;
+	}
+}
+
+function pickPhoto() {
+	photoInput.value?.click();
+}
+
+async function uploadPhoto(event) {
+	const file = event.target.files?.[0];
+	if (!file) return;
+
+	photoError.value = "";
+	photoUploading.value = true;
+	try {
+		const url = await uploadFile(file, "Member");
+		await request({
+			url: "/api/method/easington_youth_club.api.update_member",
+			method: "POST",
+			params: { name: selected.value.name, photo: url },
+		});
+		await refreshSelected();
+		await load();
+	} catch (e) {
+		photoError.value = e?.message || "Could not upload that photo.";
+	} finally {
+		photoUploading.value = false;
+		event.target.value = "";
+	}
+}
+
+function openImport() {
+	importError.value = "";
+	importResult.value = null;
+	importText.value = "";
+	showImport.value = true;
+}
+
+function loadImportFile(event) {
+	const file = event.target.files?.[0];
+	if (!file) return;
+	const reader = new FileReader();
+	reader.onload = () => {
+		importText.value = String(reader.result || "");
+	};
+	reader.readAsText(file);
+}
+
+async function runImport() {
+	importError.value = "";
+	importResult.value = null;
+
+	const rows = parseCsv(importText.value);
+	if (!rows.length) {
+		importError.value = "Nothing to import. Paste rows under a header line, or choose a CSV file.";
+		return;
+	}
+
+	importSaving.value = true;
+	try {
+		importResult.value = await request({
+			url: "/api/method/easington_youth_club.api.import_members",
+			method: "POST",
+			params: { rows: JSON.stringify(rows) },
+		});
+		await load();
+	} catch (e) {
+		importError.value = e?.message || "The import could not run.";
+	} finally {
+		importSaving.value = false;
 	}
 }
 

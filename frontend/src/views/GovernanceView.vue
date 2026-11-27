@@ -42,7 +42,7 @@
 
 			<div class="flex items-center justify-between">
 				<h2 class="section-title">Meetings</h2>
-				<button class="btn-primary !px-4 !py-2 text-xs" @click="newMeeting">+ Schedule meeting</button>
+				<button v-if="canMeetings" class="btn-primary !px-4 !py-2 text-xs" @click="newMeeting">+ Schedule meeting</button>
 			</div>
 
 			<div class="card overflow-hidden">
@@ -109,7 +109,10 @@
 
 			<div class="flex items-center justify-between">
 				<h2 class="section-title">Policy library</h2>
-				<button class="btn-primary !px-4 !py-2 text-xs" @click="newPolicy">+ New policy</button>
+				<div class="flex flex-wrap gap-2">
+					<button class="btn-ghost !px-4 !py-2 text-xs" @click="downloadBoardPack">Board pack</button>
+					<button v-if="canManage" class="btn-primary !px-4 !py-2 text-xs" @click="newPolicy">+ New policy</button>
+				</div>
 			</div>
 
 			<div class="card overflow-hidden">
@@ -217,7 +220,7 @@
 					</button>
 					<button class="btn-ghost" @click="closePolicy">Cancel</button>
 				</div>
-				<a v-else-if="policy" :href="`/app/policy/${policy.name}`" class="text-xs font-semibold text-navy/40 underline">
+				<a v-else-if="policy && access.desk" :href="`/app/policy/${policy.name}`" class="text-xs font-semibold text-navy/40 underline">
 					Open in Desk →
 				</a>
 			</template>
@@ -358,7 +361,7 @@
 					</button>
 					<button class="btn-ghost" @click="closeMeeting">Cancel</button>
 					<a
-						v-if="meetingForm.name"
+						v-if="meetingForm.name && access.desk"
 						:href="`/app/board-meeting/${meetingForm.name}`"
 						class="ml-auto self-center text-xs font-semibold text-navy/40 underline"
 					>
@@ -371,18 +374,30 @@
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 
 import { request } from "../api";
-import { htmlToText, prettyDate, textToHtml } from "../format";
+import { access, can } from "../access";
+import { downloadCsv, htmlToText, prettyDate, textToHtml } from "../format";
 import Sheet from "../components/Sheet.vue";
 
-const tabs = [
-	{ label: "Board", value: "board" },
-	{ label: "Policies", value: "policies" },
-];
+const tabs = computed(() => {
+	const out = [];
+	if (access.governance.meetings_view) out.push({ label: "Board", value: "board" });
+	if (can("governance")) out.push({ label: "Policies", value: "policies" });
+	return out;
+});
 
 const activeTab = ref("board");
+watch(
+	() => access.loaded,
+	() => {
+		if (access.loaded && !tabs.value.some((tab) => tab.value === activeTab.value)) {
+			activeTab.value = tabs.value[0]?.value || "policies";
+		}
+	},
+	{ immediate: true }
+);
 const summary = ref({});
 const policies = ref([]);
 const trustees = ref([]);
@@ -393,6 +408,9 @@ const users = ref([]);
 const openActions = computed(() =>
 	meetings.value.reduce((sum, meeting) => sum + Number(meeting.open_actions || 0), 0)
 );
+
+const canManage = computed(() => can("governance", "manage"));
+const canMeetings = computed(() => can("governance", "meetings"));
 
 const policyOpen = ref(false);
 const policy = ref(null);
@@ -433,14 +451,48 @@ function userName(email) {
 	return users.value.find((user) => user.name === email)?.full_name || email;
 }
 
+function trusteeName(name) {
+	if (!name) return "";
+	return trustees.value.find((trustee) => trustee.name === name)?.full_name || name;
+}
+
+function downloadBoardPack() {
+	const rows = [["Policy", "Status", "Version", "Owner", "Approved", "Next review", "Summary"]];
+	for (const policy of policies.value) {
+		rows.push([
+			policy.title,
+			policy.status,
+			policy.version,
+			trusteeName(policy.policy_owner),
+			policy.approved_on || "",
+			policy.next_review_on || "",
+			policy.summary || "",
+		]);
+	}
+	downloadCsv(`eyc-board-pack-${new Date().toISOString().slice(0, 10)}.csv`, rows);
+}
+
 async function load() {
+	const canSeeBoard = access.governance.meetings_view;
 	const [stats, policyRows, trusteeRows, meetingRows, next, options] = await Promise.all([
-		request({ url: "/api/method/easington_youth_club.api.get_governance_summary" }),
-		request({ url: "/api/method/easington_youth_club.api.get_policies" }),
-		request({ url: "/api/method/easington_youth_club.api.get_trustees" }),
-		request({ url: "/api/method/easington_youth_club.api.get_board_meetings" }),
-		request({ url: "/api/method/easington_youth_club.api.get_next_meeting" }),
-		request({ url: "/api/method/easington_youth_club.api.get_governance_options" }),
+		can("governance")
+			? request({ url: "/api/method/easington_youth_club.api.get_governance_summary" }).catch(() => null)
+			: Promise.resolve(null),
+		can("governance")
+			? request({ url: "/api/method/easington_youth_club.api.get_policies" }).catch(() => [])
+			: Promise.resolve([]),
+		canSeeBoard
+			? request({ url: "/api/method/easington_youth_club.api.get_trustees" }).catch(() => [])
+			: Promise.resolve([]),
+		canSeeBoard
+			? request({ url: "/api/method/easington_youth_club.api.get_board_meetings" }).catch(() => [])
+			: Promise.resolve([]),
+		canSeeBoard
+			? request({ url: "/api/method/easington_youth_club.api.get_next_meeting" }).catch(() => null)
+			: Promise.resolve(null),
+		canSeeBoard
+			? request({ url: "/api/method/easington_youth_club.api.get_governance_options" }).catch(() => ({ users: [] }))
+			: Promise.resolve({ users: [] }),
 	]);
 
 	summary.value = stats || {};

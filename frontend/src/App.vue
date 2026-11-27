@@ -32,6 +32,7 @@
 			<div class="mt-auto space-y-3 px-2 pt-6">
 				<p v-if="user" class="truncate text-[11px] text-white/40">{{ user }}</p>
 				<a
+					v-if="access.desk"
 					href="/app"
 					class="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
 				>
@@ -74,6 +75,7 @@
 				<span class="truncate">{{ item.short }}</span>
 			</RouterLink>
 			<button
+				v-if="secondaryNav.length"
 				class="flex min-w-0 flex-1 flex-col items-center gap-0.5 py-2.5 text-[10px] font-semibold text-white/55"
 				:class="moreOpen ? '!text-teal' : ''"
 				@click="moreOpen = true"
@@ -98,7 +100,7 @@
 						<NavIcon :path="item.icon" class="h-5 w-5" />
 						{{ item.label }}
 					</RouterLink>
-					<a href="/app" class="mt-2 flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-navy/50">
+					<a v-if="access.desk" href="/app" class="mt-2 flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium text-navy/50">
 						Open Desk (admin) →
 					</a>
 				</div>
@@ -111,7 +113,7 @@
 import { computed, h, onMounted, ref } from "vue";
 import { useRoute } from "vue-router";
 
-import { request } from "./api";
+import { access, can, loadAccess } from "./access";
 
 const logo = "/assets/easington_youth_club/images/eyc-logo-light.png";
 const user = ref("");
@@ -147,6 +149,7 @@ const nav = [
 		label: "Register",
 		short: "Register",
 		primary: true,
+		section: "sessions",
 		icon: "M9 4h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm0 8 2 2 4-4",
 	},
 	{
@@ -154,6 +157,7 @@ const nav = [
 		label: "Members",
 		short: "Members",
 		primary: true,
+		section: "members",
 		icon: "M16 20v-1.5a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4V20M9 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7ZM17 4.2a3.5 3.5 0 0 1 0 6.6M22 20v-1.5a4 4 0 0 0-3-3.87",
 	},
 	{
@@ -161,30 +165,35 @@ const nav = [
 		label: "Money",
 		short: "Money",
 		primary: true,
+		section: "money",
 		icon: "M3 7h18v10H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z",
 	},
 	{
 		to: "/compliance",
 		label: "Compliance",
 		short: "Checks",
+		section: "compliance",
 		icon: "M12 3l7 3v5.5c0 4.4-2.9 7.4-7 9-4.1-1.6-7-4.6-7-9V6zM9 12l2 2 4-4",
 	},
 	{
 		to: "/governance",
 		label: "Governance",
 		short: "Board",
+		section: "governance",
 		icon: "M5 3h9l5 5v13H5zM14 3v5h5M8.5 13h7M8.5 17h4.5",
 	},
 	{
 		to: "/website",
 		label: "Website",
 		short: "Website",
+		section: "website",
 		icon: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9S9.5 5.5 12 3Z",
 	},
 ];
 
-const primaryNav = computed(() => nav.filter((item) => item.primary));
-const secondaryNav = computed(() => nav.filter((item) => !item.primary));
+const visibleNav = computed(() => nav.filter((item) => !item.section || can(item.section)));
+const primaryNav = computed(() => visibleNav.value.filter((item) => item.primary));
+const secondaryNav = computed(() => visibleNav.value.filter((item) => !item.primary));
 
 const copy = {
 	home: ["Overview", "The club at a glance."],
@@ -200,11 +209,7 @@ const title = computed(() => copy[route.name]?.[0] || "Easington Youth Club");
 const subtitle = computed(() => copy[route.name]?.[1] || "");
 
 onMounted(async () => {
-	try {
-		const me = await request({ url: "/api/method/frappe.auth.get_logged_user" });
-		user.value = me === "Guest" ? "" : me;
-	} catch (e) {
-		user.value = "";
-	}
+	await loadAccess();
+	user.value = access.user && access.user !== "Guest" ? access.user : "";
 });
 </script>

@@ -49,8 +49,67 @@ export function prettyDate(iso, style = "short") {
 	return date.toLocaleDateString("en-GB", options);
 }
 
-export function downloadCsv(filename, rows) {
-	const escapeCell = (cell) => {
+/** A small RFC-4180-ish parser: quotes, escaped quotes, commas, newlines. */
+export function parseCsv(text) {
+	const rows = [];
+	let row = [];
+	let field = "";
+	let quoted = false;
+
+	const value = text.replace(/^\uFEFF/, "");
+
+	for (let i = 0; i < value.length; i++) {
+		const char = value[i];
+		if (quoted) {
+			if (char === '"' && value[i + 1] === '"') {
+				field += '"';
+				i++;
+			} else if (char === '"') {
+				quoted = false;
+			} else {
+				field += char;
+			}
+		} else if (char === '"') {
+			quoted = true;
+		} else if (char === ",") {
+			row.push(field);
+			field = "";
+		} else if (char === "\n") {
+			row.push(field);
+			rows.push(row);
+			row = [];
+			field = "";
+		} else if (char !== "\r") {
+			field += char;
+		}
+	}
+
+	if (field !== "" || row.length) {
+		row.push(field);
+		rows.push(row);
+	}
+
+	const nonEmpty = rows.filter((line) => line.some((cell) => cell.trim() !== ""));
+	if (!nonEmpty.length) return [];
+
+	const keys = nonEmpty[0].map((header) =>
+		header
+			.trim()
+			.toLowerCase()
+			.replace(/\s+/g, "_")
+			.replace(/[^a-z0-9_]/g, "")
+	);
+
+	return nonEmpty.slice(1).map((line) => {
+		const record = {};
+		keys.forEach((key, index) => {
+			record[key] = (line[index] || "").trim();
+		});
+		return record;
+	});
+}
+
+export function downloadCsv(filename, rows) {	const escapeCell = (cell) => {
 		const value = cell === null || cell === undefined ? "" : String(cell);
 		return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
 	};

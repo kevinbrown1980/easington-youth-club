@@ -277,6 +277,46 @@ def debug_meta() -> None:
 	print(f"contains Medical Brief: {'Medical Brief' in js}")
 
 
+def seed_test_users() -> None:
+	"""Demo sign-ins used by the role audit. Development only."""
+	people = [
+		("leader@example.com", "Sam", "Leader", ["Youth Club Leader"]),
+		("committee@example.com", "Casey", "Committee", ["Management Committee"]),
+		("trustee@example.com", "Tessa", "Trustee", ["Trustee"]),
+		("treasurer@example.com", "Priya", "Shah", ["Treasurer", "Trustee"]),
+	]
+
+	for email, first_name, last_name, roles in people:
+		if frappe.db.exists("User", email):
+			user = frappe.get_doc("User", email)
+		else:
+			user = frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": first_name,
+					"last_name": last_name,
+					"send_welcome_email": 0,
+					"enabled": 1,
+				}
+			)
+
+		existing = {row.role for row in user.roles}
+		for role in roles:
+			if role not in existing:
+				user.append("roles", {"role": role})
+
+		user.save(ignore_permissions=True)
+		print("test user ready:", email, sorted({row.role for row in user.roles}))
+
+	trustee = frappe.db.get_value("Trustee", {"full_name": "Priya Shah"})
+	if trustee:
+		frappe.db.set_value("Trustee", trustee, "user", "treasurer@example.com")
+		print("linked Priya Shah to the treasurer login")
+
+	frappe.db.commit()
+
+
 def check_access() -> None:
 	"""Prove the medical separation: a session leader can run a register but
 	cannot read the medical record."""

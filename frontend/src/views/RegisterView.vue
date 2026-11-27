@@ -17,8 +17,8 @@
 			</select>
 
 			<div class="flex gap-2">
-				<button v-if="sessionName" class="btn-ghost !px-4 !py-2 text-xs" @click="openEditSession">Edit</button>
-				<button class="btn-primary !px-4 !py-2 text-xs" @click="openNewSession">+ New session</button>
+				<button v-if="sessionName && canManage" class="btn-ghost !px-4 !py-2 text-xs" @click="openEditSession">Edit</button>
+				<button v-if="canCreate" class="btn-primary !px-4 !py-2 text-xs" @click="openNewSession">+ New session</button>
 			</div>
 
 			<span v-if="sessionName" class="w-full text-sm text-navy/50 sm:ml-auto sm:w-auto">
@@ -32,7 +32,8 @@
 			<p class="mt-1 text-sm text-navy/55">
 				Start tonight's session and the register is ready to fill in. Nothing is created until you press start.
 			</p>
-			<button class="btn-primary mt-4" @click="openNewSession">Start tonight's session</button>
+			<button v-if="canCreate" class="btn-primary mt-4" @click="openNewSession">Start tonight's session</button>
+			<p v-else class="mt-4 text-sm text-navy/40">Ask a club manager or leader to open tonight's session.</p>
 
 			<div v-if="sessions.length" class="mt-6">
 				<p class="section-title">Recent sessions</p>
@@ -58,12 +59,24 @@
 
 				<ul v-else class="divide-y divide-navy/5">
 					<li v-for="row in rows" :key="row.member" class="flex flex-wrap items-center gap-3 px-5 py-4">
+						<img
+							v-if="row.photo"
+							:src="row.photo"
+							alt=""
+							class="h-9 w-9 shrink-0 rounded-full object-cover"
+						/>
+						<span
+							v-else
+							class="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-navy/5 text-xs font-bold text-navy"
+						>
+							{{ initials(row.member_name) }}
+						</span>
 						<div class="min-w-0 flex-1">
 							<p class="truncate text-base font-semibold text-navy">{{ row.member_name }}</p>
 							<p class="text-xs text-navy/45">{{ row.age_band || "—" }}</p>
 						</div>
 
-						<div class="flex items-center gap-2">
+						<div v-if="canManage" class="flex items-center gap-2">
 							<button
 								v-for="option in states"
 								:key="option.value"
@@ -78,8 +91,22 @@
 								{{ option.label }}
 							</button>
 						</div>
+						<span
+							v-else
+							class="chip"
+							:class="
+								row.status === 'Present'
+									? 'bg-teal/10 text-teal'
+									: row.status === 'Late'
+										? 'bg-sun/25 text-navy'
+										: 'bg-navy/5 text-navy/60'
+							"
+						>
+							{{ row.status }}
+						</span>
 
 						<button
+							v-if="canManage"
 							class="rounded-full p-2 text-navy/30 transition hover:bg-coral/10 hover:text-coral"
 							title="Remove from register"
 							@click="remove(row)"
@@ -91,7 +118,7 @@
 			</section>
 
 			<!-- Add someone -->
-			<section class="card p-5 shadow-sm">
+			<section v-if="canManage" class="card p-5 shadow-sm">
 				<p class="mb-3 text-xs font-semibold uppercase tracking-wide text-navy/50">
 					Add to tonight's register
 				</p>
@@ -130,7 +157,8 @@
 								min="0"
 								inputmode="decimal"
 								placeholder="0.00"
-								class="w-full rounded-xl border border-navy/10 px-3 py-2 text-2xl font-bold text-navy outline-none focus:border-teal"
+								:disabled="!canManage"
+								class="w-full rounded-xl border border-navy/10 px-3 py-2 text-2xl font-bold text-navy outline-none focus:border-teal disabled:bg-navy/5"
 							/>
 						</div>
 					</div>
@@ -150,7 +178,7 @@
 				</div>
 
 				<div class="mt-5 flex flex-wrap items-center gap-3">
-					<button class="btn-primary" :disabled="saving || !sessionName" @click="save">
+					<button v-if="canManage" class="btn-primary" :disabled="saving || !sessionName" @click="save">
 						{{ saving ? "Saving…" : "Save register" }}
 					</button>
 					<span v-if="savedMessage" class="text-sm font-medium text-teal">{{ savedMessage }}</span>
@@ -257,6 +285,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
+import { can } from "../access";
 import { money, prettyDate } from "../format";
 import Sheet from "../components/Sheet.vue";
 
@@ -283,6 +312,18 @@ const states = [
 	{ value: "Late", label: "Late", active: "bg-sun text-navy" },
 	{ value: "Absent", label: "Absent", active: "bg-navy/80 text-white" },
 ];
+
+const canManage = computed(() => can("sessions", "manage"));
+const canCreate = computed(() => can("sessions", "create"));
+
+function initials(name) {
+	return (name || "")
+		.split(" ")
+		.map((part) => part[0])
+		.join("")
+		.slice(0, 2)
+		.toUpperCase();
+}
 
 const attending = computed(() => rows.value.filter((r) => r.status !== "Absent").length);
 const expected = computed(() => attending.value * fee.value);
@@ -346,6 +387,7 @@ function add(member) {
 		member: member.name,
 		member_name: member.full_name,
 		age_band: member.age_band,
+		photo: member.photo,
 		status: "Present",
 		fee_due: fee.value,
 		paid: true,
@@ -356,7 +398,12 @@ function add(member) {
 function remove(row) {
 	rows.value = rows.value.filter((r) => r.member !== row.member);
 	if (row.age_band) {
-		candidates.value.push({ name: row.member, full_name: row.member_name, age_band: row.age_band });
+		candidates.value.push({
+			name: row.member,
+			full_name: row.member_name,
+			age_band: row.age_band,
+			photo: row.photo,
+		});
 	}
 }
 

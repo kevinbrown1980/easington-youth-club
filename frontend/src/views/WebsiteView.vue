@@ -21,7 +21,7 @@
 		<template v-if="activeTab === 'news'">
 			<div class="flex items-center justify-between">
 				<h2 class="section-title">News stories</h2>
-				<button class="btn-primary !px-4 !py-2 text-xs" @click="newNews">+ New story</button>
+				<button v-if="canNews" class="btn-primary !px-4 !py-2 text-xs" @click="newNews">+ New story</button>
 			</div>
 
 			<div class="card overflow-hidden">
@@ -37,7 +37,7 @@
 						<span class="chip" :class="post.published ? 'bg-teal/10 text-teal' : 'bg-navy/5 text-navy/50'">
 							{{ post.published ? "Published" : "Hidden" }}
 						</span>
-						<button class="text-xs font-semibold text-navy/45 underline" @click="toggleNews(post)">
+						<button v-if="canNews" class="text-xs font-semibold text-navy/45 underline" @click="toggleNews(post)">
 							{{ post.published ? "Hide" : "Publish" }}
 						</button>
 						<a v-if="post.published" :href="`/news/${post.slug}`" target="_blank" class="text-xs text-navy/40 underline">View</a>
@@ -51,7 +51,7 @@
 		<template v-else-if="activeTab === 'events'">
 			<div class="flex items-center justify-between">
 				<h2 class="section-title">What's on</h2>
-				<button class="btn-primary !px-4 !py-2 text-xs" @click="newEvent">+ New event</button>
+				<button v-if="canEvents" class="btn-primary !px-4 !py-2 text-xs" @click="newEvent">+ New event</button>
 			</div>
 
 			<div class="card overflow-hidden">
@@ -70,7 +70,7 @@
 						<span class="chip" :class="event.published ? 'bg-teal/10 text-teal' : 'bg-navy/5 text-navy/50'">
 							{{ event.published ? "Published" : "Hidden" }}
 						</span>
-						<button class="text-xs font-semibold text-navy/45 underline" @click="toggleEvent(event)">
+						<button v-if="canEvents" class="text-xs font-semibold text-navy/45 underline" @click="toggleEvent(event)">
 							{{ event.published ? "Hide" : "Publish" }}
 						</button>
 					</li>
@@ -255,7 +255,7 @@
 			@close="enquiry = null"
 		>
 			<template v-if="enquiry">
-				<div class="space-y-3">
+				<fieldset :disabled="!canEnquiries" class="space-y-3">
 					<template v-if="enquiryGroup === 'membership'">
 						<div class="grid grid-cols-2 gap-3">
 							<div>
@@ -347,7 +347,7 @@
 						<label class="field-label">Notes</label>
 						<textarea v-model="enquiryForm.notes" rows="3" class="field"></textarea>
 					</div>
-				</div>
+				</fieldset>
 
 				<p v-if="enquiryError" class="mt-3 text-sm text-coral">{{ enquiryError }}</p>
 				<p v-if="enquiryNote" class="mt-3 text-sm text-teal">{{ enquiryNote }}</p>
@@ -355,17 +355,18 @@
 
 			<template #footer>
 				<div class="flex flex-wrap items-center gap-3">
-					<button class="btn-primary" :disabled="enquirySaving" @click="saveEnquiry">
+					<button v-if="canEnquiries" class="btn-primary" :disabled="enquirySaving" @click="saveEnquiry">
 						{{ enquirySaving ? "Saving…" : "Save enquiry" }}
 					</button>
 					<button
-						v-if="enquiryGroup === 'membership' && enquiry?.row.status !== 'Enrolled'"
+						v-if="canEnquiries && enquiryGroup === 'membership' && enquiry?.row.status !== 'Enrolled'"
 						class="btn-dark"
 						:disabled="enquirySaving"
 						@click="convert"
 					>
 						Enrol as a member
 					</button>
+					<span v-if="!canEnquiries" class="text-xs text-navy/40">Read only.</span>
 					<button class="btn-ghost" @click="enquiry = null">Close</button>
 				</div>
 			</template>
@@ -377,14 +378,23 @@
 import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
+import { access, can } from "../access";
 import { htmlToText, prettyDate, textToHtml } from "../format";
 import Sheet from "../components/Sheet.vue";
 
-const tabs = computed(() => [
-	{ label: "News", value: "news" },
-	{ label: "Events", value: "events" },
-	{ label: "Enquiries", value: "enquiries", badge: newEnquiries.value || null },
-]);
+const tabs = computed(() => {
+	const out = [];
+	if (can("website")) out.push({ label: "News", value: "news" });
+	if (can("website", "events") || can("website")) out.push({ label: "Events", value: "events" });
+	if (access.website.enquiries_view) {
+		out.push({ label: "Enquiries", value: "enquiries", badge: newEnquiries.value || null });
+	}
+	return out;
+});
+
+const canNews = computed(() => can("website", "news"));
+const canEvents = computed(() => can("website", "events"));
+const canEnquiries = computed(() => can("website", "enquiries"));
 
 const activeTab = ref("news");
 const news = ref([]);
@@ -438,10 +448,15 @@ function enquiryStatusClass(status) {
 
 async function load() {
 	const [newsRows, eventRows, enquiryData, stats] = await Promise.all([
-		request({ url: "/api/method/easington_youth_club.api.get_news" }),
-		request({ url: "/api/method/easington_youth_club.api.get_events" }),
-		request({ url: "/api/method/easington_youth_club.api.get_enquiries" }),
-		request({ url: "/api/method/easington_youth_club.api.get_web_summary" }),
+		request({ url: "/api/method/easington_youth_club.api.get_news" }).catch(() => []),
+		request({ url: "/api/method/easington_youth_club.api.get_events" }).catch(() => []),
+		access.website.enquiries_view
+			? request({ url: "/api/method/easington_youth_club.api.get_enquiries" }).catch(() => ({
+					membership: [],
+					venue: [],
+				}))
+			: Promise.resolve({ membership: [], venue: [] }),
+		request({ url: "/api/method/easington_youth_club.api.get_web_summary" }).catch(() => ({})),
 	]);
 	news.value = Array.isArray(newsRows) ? newsRows : [];
 	events.value = Array.isArray(eventRows) ? eventRows : [];

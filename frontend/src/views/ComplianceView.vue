@@ -38,6 +38,18 @@
 			<ul class="divide-y divide-navy/5">
 				<li v-for="v in volunteers" :key="v.name">
 					<button class="flex w-full flex-wrap items-center gap-3 px-5 py-4 text-left transition hover:bg-teal/5" @click="open(v.name)">
+						<img
+							v-if="v.photo"
+							:src="v.photo"
+							alt=""
+							class="h-10 w-10 shrink-0 rounded-full object-cover"
+						/>
+						<span
+							v-else
+							class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy/5 text-xs font-bold text-navy"
+						>
+							{{ initials(v.full_name) }}
+						</span>
 						<span class="min-w-0 flex-1">
 							<span class="block truncate font-semibold text-navy">{{ v.full_name }}</span>
 							<span class="block text-xs text-navy/45">{{ v.primary_role }} · {{ v.status }}</span>
@@ -60,8 +72,32 @@
 			@close="selected = null"
 		>
 			<template v-if="selected">
+				<div class="mb-4 flex items-center gap-4">
+					<img
+						v-if="selected.photo"
+						:src="selected.photo"
+						alt=""
+						class="h-20 w-20 shrink-0 rounded-full object-cover"
+					/>
+					<span
+						v-else
+						class="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-navy/5 text-xl font-bold text-navy"
+					>
+						{{ initials(selected.full_name) }}
+					</span>
+					<div v-if="canManage">
+						<input ref="photoInput" type="file" accept="image/*" class="hidden" @change="uploadPhoto" />
+						<button class="btn-ghost !px-4 !py-2 text-xs" :disabled="photoUploading" @click="pickPhoto">
+							{{ photoUploading ? "Uploading…" : selected.photo ? "Change photo" : "Add photo" }}
+						</button>
+						<p class="mt-1 text-[11px] text-navy/40">Internal identification only — never shown on the website.</p>
+						<p v-if="photoError" class="text-xs text-coral">{{ photoError }}</p>
+					</div>
+				</div>
+
 				<!-- Volunteer details -->
 				<section class="space-y-3">
+					<fieldset :disabled="!canManage" class="space-y-3">
 					<div class="grid grid-cols-2 gap-3">
 						<div>
 							<label class="field-label">Status</label>
@@ -89,8 +125,9 @@
 					<label class="flex items-center gap-2 text-sm text-navy/70">
 						<input v-model="volunteerForm.is_child_facing" type="checkbox" class="h-4 w-4" /> Works directly with young people
 					</label>
+					</fieldset>
 					<div class="flex items-center gap-3">
-						<button class="btn-primary !px-4 !py-2 text-xs" :disabled="volunteerSaving" @click="saveVolunteer">
+						<button v-if="canManage" class="btn-primary !px-4 !py-2 text-xs" :disabled="volunteerSaving" @click="saveVolunteer">
 							{{ volunteerSaving ? "Saving…" : "Save details" }}
 						</button>
 						<span v-if="volunteerNote" class="text-xs text-teal">{{ volunteerNote }}</span>
@@ -101,7 +138,7 @@
 				<section class="mt-6">
 					<div class="flex items-center justify-between">
 						<h3 class="section-title">DBS checks</h3>
-						<button class="text-xs font-semibold text-teal underline" @click="showDbsForm = !showDbsForm">
+						<button v-if="canManage" class="text-xs font-semibold text-teal underline" @click="showDbsForm = !showDbsForm">
 							{{ showDbsForm ? "Cancel" : "+ Add check" }}
 						</button>
 					</div>
@@ -157,7 +194,7 @@
 				<section class="mt-6">
 					<div class="flex items-center justify-between">
 						<h3 class="section-title">Training</h3>
-						<button class="text-xs font-semibold text-teal underline" @click="showTrainingForm = !showTrainingForm">
+						<button v-if="canManage" class="text-xs font-semibold text-teal underline" @click="showTrainingForm = !showTrainingForm">
 							{{ showTrainingForm ? "Cancel" : "+ Add course" }}
 						</button>
 					</div>
@@ -202,7 +239,7 @@
 			</template>
 
 			<template #footer>
-				<a v-if="selected" :href="`/app/volunteer/${selected.name}`" class="text-xs font-semibold text-navy/40 underline">
+				<a v-if="selected && access.desk" :href="`/app/volunteer/${selected.name}`" class="text-xs font-semibold text-navy/40 underline">
 					Open in Desk →
 				</a>
 			</template>
@@ -211,10 +248,12 @@
 </template>
 
 <script setup>
-import { onMounted, ref } from "vue";
+import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
+import { access, can } from "../access";
 import { prettyDate } from "../format";
+import { uploadFile } from "../upload";
 import Sheet from "../components/Sheet.vue";
 
 const volunteers = ref([]);
@@ -234,6 +273,21 @@ const showTrainingForm = ref(false);
 const trainingForm = ref({});
 const trainingSaving = ref(false);
 const trainingError = ref("");
+
+const canManage = computed(() => can("compliance", "manage"));
+
+const photoInput = ref(null);
+const photoUploading = ref(false);
+const photoError = ref("");
+
+function initials(name) {
+	return (name || "")
+		.split(" ")
+		.map((part) => part[0])
+		.join("")
+		.slice(0, 2)
+		.toUpperCase();
+}
 
 const statuses = ["Applicant", "In Training", "Active", "Inactive", "Left"];
 const roles = [
@@ -290,6 +344,7 @@ async function open(name) {
 	showTrainingForm.value = false;
 	dbsError.value = "";
 	trainingError.value = "";
+	photoError.value = "";
 	selected.value = await request({
 		url: "/api/method/easington_youth_club.api.get_volunteer",
 		params: { name },
@@ -383,6 +438,32 @@ async function addTraining() {
 		trainingError.value = e?.message || "Could not add that course.";
 	} finally {
 		trainingSaving.value = false;
+	}
+}
+
+function pickPhoto() {
+	photoInput.value?.click();
+}
+
+async function uploadPhoto(event) {
+	const file = event.target.files?.[0];
+	if (!file) return;
+
+	photoError.value = "";
+	photoUploading.value = true;
+	try {
+		const url = await uploadFile(file, "Volunteer");
+		await request({
+			url: "/api/method/easington_youth_club.api.update_volunteer",
+			method: "POST",
+			params: { name: selected.value.name, photo: url },
+		});
+		await refreshSelected();
+	} catch (e) {
+		photoError.value = e?.message || "Could not upload that photo.";
+	} finally {
+		photoUploading.value = false;
+		event.target.value = "";
 	}
 }
 

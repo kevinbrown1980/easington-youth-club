@@ -16,7 +16,17 @@ def get_members(search: str = "", status: str = "") -> list[dict]:
 	members = frappe.get_all(
 		"Member",
 		filters=filters,
-		fields=["name", "full_name", "age", "age_band", "status", "date_of_birth", "join_date", "left_date"],
+		fields=[
+			"name",
+			"full_name",
+			"age",
+			"age_band",
+			"status",
+			"date_of_birth",
+			"join_date",
+			"left_date",
+			"photo",
+		],
 		order_by="full_name asc",
 		limit=300,
 	)
@@ -74,7 +84,7 @@ def get_member(name: str) -> dict:
 		order_by="consent_type asc, granted_on desc",
 	)
 
-	can_edit_medical = frappe.has_permission("Member Medical Record", "read")
+	can_edit_medical = frappe.has_permission("Member Medical Record", "write")
 	medical = None
 	if can_edit_medical:
 		record = frappe.get_all(
@@ -265,6 +275,99 @@ def set_member_guardian_flags(member: str, guardian: str, is_primary: int = 0, c
 			return {"guardian": guardian}
 
 	frappe.throw(_("That guardian is not linked to this member."))
+
+
+@frappe.whitelist(methods=["POST"])
+def import_members(rows) -> dict:
+	"""Create members from a CSV-shaped list, one guardian and consents each."""
+	if isinstance(rows, str):
+		rows = frappe.parse_json(rows)
+	if not rows:
+		frappe.throw(_("Add some rows to import."))
+
+	created = 0
+	skipped = 0
+	errors = []
+
+	consent_map = (
+		("consent_photo", "Photography & Video"),
+		("consent_medical", "Medical & Emergency"),
+		("consent_data", "Data Processing"),
+	)
+
+	for offset, row in enumerate(rows, start=2):
+		first_name = (row.get("first_name") or "").strip()
+		last_name = (row.get("last_name") or "").strip()
+		date_of_birth = (row.get("date_of_birth") or "").strip()
+
+		try:
+			if not (first_name and last_name and date_of_birth):
+				raise ValueError("first name, last name and date of birth are required")
+
+			existing = frappe.db.get_value(
+				"Member",
+				{"first_name": first_name, "last_name": last_name, "date_of_birth": date_of_birth},
+			)
+			if existing:
+				skipped += 1
+				continue
+
+			member = frappe.get_doc(
+				{
+					"doctype": "Member",
+					"first_name": first_name,
+					"last_name": last_name,
+					"date_of_birth": date_of_birth,
+					"status": (row.get("status") or "Active").strip(),
+					"join_date": (row.get("join_date") or "").strip() or today(),
+					"school": (row.get("school") or "").strip() or None,
+					"address": (row.get("address") or "").strip() or None,
+					"postcode": (row.get("postcode") or "").strip() or None,
+					"notes": (row.get("notes") or "").strip() or None,
+				}
+			)
+
+			guardian_name = (row.get("guardian_name") or "").strip()
+			if guardian_name:
+				guardian = _find_or_create_guardian(
+					guardian_name,
+					mobile=(row.get("guardian_mobile") or "").strip(),
+					email=(row.get("guardian_email") or "").strip(),
+					relationship=(row.get("guardian_relationship") or "Parent").strip(),
+				)
+				member.append("guardians", {"guardian": guardian, "is_primary": 1, "can_collect": 1})
+
+			member.insert()
+
+			for key, consent_type in consent_map:
+				if _truthy(row.get(key)):
+					frappe.get_doc(
+						{
+							"doctype": "Member Consent",
+							"member": member.name,
+							"consent_type": consent_type,
+							"granted": 1,
+							"granted_by": guardian_name or None,
+							"relationship": (row.get("guardian_relationship") or "").strip() or None,
+							"granted_on": today(),
+						}
+					).insert()
+
+			created += 1
+		except Exception as error:
+			errors.append(
+				{
+					"row": offset,
+					"name": f"{first_name} {last_name}".strip() or "(no name)",
+					"error": str(error),
+				}
+			)
+
+	return {"created": created, "skipped": skipped, "errors": errors[:25]}
+
+
+def _truthy(value) -> bool:
+	return str(value or "").strip().lower() in ("1", "yes", "y", "true", "x", "✓")
 
 
 @frappe.whitelist(methods=["POST"])

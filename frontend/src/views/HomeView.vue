@@ -30,7 +30,10 @@
 		</div>
 
 		<!-- Stats -->
-		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+		<div
+			class="grid gap-4"
+			:class="stats.length === 3 ? 'sm:grid-cols-3' : 'sm:grid-cols-2 lg:grid-cols-4'"
+		>
 			<div v-for="stat in stats" :key="stat.label" class="card p-5">
 				<p class="text-[11px] font-semibold uppercase tracking-wide text-navy/45">{{ stat.label }}</p>
 				<p class="mt-2 text-3xl font-bold text-navy">{{ stat.value }}</p>
@@ -53,27 +56,23 @@
 		</div>
 
 		<!-- Quick actions -->
-		<div class="grid gap-4 sm:grid-cols-3">
-			<RouterLink to="/register" class="card p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-				<p class="text-xs font-semibold uppercase tracking-wide text-teal">Tonight</p>
-				<p class="mt-1 text-lg font-bold text-navy">Run the register</p>
-				<p class="mt-1 text-sm text-navy/50">Mark who's in, take the subs, bank the cash.</p>
-			</RouterLink>
-
-			<RouterLink to="/members" class="card p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-				<p class="text-xs font-semibold uppercase tracking-wide text-teal">Members</p>
-				<p class="mt-1 text-lg font-bold text-navy">Add a young person</p>
-				<p class="mt-1 text-sm text-navy/50">Name, date of birth and a parent contact.</p>
-			</RouterLink>
-
-			<RouterLink to="/money" class="card p-5 transition hover:-translate-y-0.5 hover:shadow-lg">
-				<p class="text-xs font-semibold uppercase tracking-wide text-teal">Money</p>
-				<p class="mt-1 text-lg font-bold text-navy">Record cash in or out</p>
-				<p class="mt-1 text-sm text-navy/50">Session subs, hire fees, or a receipt.</p>
+		<div
+			class="grid gap-4"
+			:class="actions.length === 1 ? 'sm:grid-cols-1' : actions.length === 2 ? 'sm:grid-cols-2' : 'sm:grid-cols-3'"
+		>
+			<RouterLink
+				v-for="action in actions"
+				:key="action.to"
+				:to="action.to"
+				class="card p-5 transition hover:-translate-y-0.5 hover:shadow-lg"
+			>
+				<p class="text-xs font-semibold uppercase tracking-wide text-teal">{{ action.kicker }}</p>
+				<p class="mt-1 text-lg font-bold text-navy">{{ action.title }}</p>
+				<p class="mt-1 text-sm text-navy/50">{{ action.body }}</p>
 			</RouterLink>
 		</div>
 
-		<p v-if="summary.enquiries_open" class="rounded-3xl border border-sun/60 bg-sun/10 px-5 py-4 text-sm text-navy">
+		<p v-if="summary.enquiries_open && can('website')" class="rounded-3xl border border-sun/60 bg-sun/10 px-5 py-4 text-sm text-navy">
 			<strong>{{ summary.enquiries_open }} new enquir{{ summary.enquiries_open === 1 ? "y" : "ies" }}</strong>
 			waiting on the website.
 			<RouterLink to="/website" class="underline">Open enquiries →</RouterLink>
@@ -85,6 +84,7 @@
 import { computed, onMounted, ref } from "vue";
 
 import { request } from "../api";
+import { can } from "../access";
 import { money, prettyDate } from "../format";
 
 const summary = ref({});
@@ -95,21 +95,62 @@ const isTonight = computed(() => {
 	return summary.value.next_session.date === today;
 });
 
-const stats = computed(() => [
-	{ label: "Active members", value: summary.value.members_active ?? "—" },
-	{ label: "Waiting list", value: summary.value.members_waiting ?? "—", note: "young people" },
-	{ label: "Volunteers", value: summary.value.volunteers_active ?? "—", note: "active" },
-	{
-		label: "Income this month",
-		value: money(summary.value.income_this_month),
-		note: `${summary.value.policies_approved ?? 0} policies approved`,
-	},
-]);
+const stats = computed(() => {
+	const out = [
+		{ label: "Active members", value: summary.value.members_active ?? "—" },
+		{ label: "Waiting list", value: summary.value.members_waiting ?? "—", note: "young people" },
+		{ label: "Volunteers", value: summary.value.volunteers_active ?? "—", note: "active" },
+	];
+	if (can("money")) {
+		out.push({
+			label: "Income this month",
+			value: money(summary.value.income_this_month),
+			note: `${summary.value.policies_approved ?? 0} policies approved`,
+		});
+	}
+	return out;
+});
+
+const actions = computed(() => {
+	const out = [];
+	if (can("sessions")) {
+		out.push({
+			to: "/register",
+			kicker: "Tonight",
+			title: "Run the register",
+			body: "Mark who's in, take the subs, bank the cash.",
+		});
+	}
+	if (can("members", "create")) {
+		out.push({
+			to: "/members",
+			kicker: "Members",
+			title: "Add a young person",
+			body: "Name, date of birth and a parent contact.",
+		});
+	} else if (can("members")) {
+		out.push({
+			to: "/members",
+			kicker: "Members",
+			title: "Find a young person",
+			body: "Contact details, guardians and consents.",
+		});
+	}
+	if (can("money")) {
+		out.push({
+			to: "/money",
+			kicker: "Money",
+			title: "Record cash in or out",
+			body: "Session subs, hire fees, or a receipt.",
+		});
+	}
+	return out;
+});
 
 const alerts = computed(() => {
 	const out = [];
 	const value = summary.value;
-	if (value.dbs_alerts) {
+	if (value.dbs_alerts && can("compliance")) {
 		out.push({
 			to: "/compliance",
 			tone: "coral",
@@ -117,12 +158,20 @@ const alerts = computed(() => {
 			detail: " Missing, expiring or expired for an active volunteer.",
 		});
 	}
-	if (value.training_alerts) {
+	if (value.training_alerts && can("compliance")) {
 		out.push({
 			to: "/compliance",
 			tone: "sun",
 			title: `${value.training_alerts} training record${value.training_alerts === 1 ? "" : "s"} due or expired.`,
 			detail: " Check safeguarding and first aid renewals.",
+		});
+	}
+	if (value.policies_submitted && can("governance")) {
+		out.push({
+			to: "/governance",
+			tone: "sun",
+			title: `${value.policies_submitted} polic${value.policies_submitted === 1 ? "y" : "ies"} await trustee approval.`,
+			detail: " Open Governance for the board pack.",
 		});
 	}
 	return out;

@@ -64,6 +64,7 @@ def get_volunteers() -> list[dict]:
 			"is_child_facing",
 			"email",
 			"mobile",
+			"photo",
 		],
 		order_by="full_name asc",
 	)
@@ -93,6 +94,7 @@ def get_volunteer(name: str) -> dict:
 		"primary_role": doc.primary_role,
 		"email": doc.email,
 		"mobile": doc.mobile,
+		"photo": doc.photo,
 		"is_child_facing": bool(doc.is_child_facing),
 		"start_date": str(doc.start_date or ""),
 		"notes": doc.notes,
@@ -182,7 +184,7 @@ def update_volunteer(name: str, **fields) -> dict:
 	doc = frappe.get_doc("Volunteer", name)
 	doc.check_permission("write")
 
-	for key in ("status", "primary_role", "email", "mobile", "is_child_facing", "notes"):
+	for key in ("status", "primary_role", "email", "mobile", "is_child_facing", "notes", "photo"):
 		if key in fields:
 			if key == "is_child_facing":
 				doc.set(key, int(bool(fields[key])))

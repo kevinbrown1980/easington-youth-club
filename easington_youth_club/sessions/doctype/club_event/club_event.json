@@ -137,7 +137,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-11-27 18:45:00.000000",
+ "modified": "2026-11-27 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Sessions",
  "name": "Club Event",
@@ -183,6 +183,16 @@
    "print": 1,
    "read": 1,
    "role": "Trustee"
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Website Editor",
+   "write": 1
   }
  ],
  "sort_field": "start_date",

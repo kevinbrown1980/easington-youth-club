@@ -178,6 +178,21 @@ def get_register(session: str) -> dict:
 		order_by="full_name asc",
 	)
 
+	member_names = list(on_register | {member.name for member in candidates})
+	photos = {}
+	if member_names:
+		for record in frappe.get_all(
+			"Member",
+			filters={"name": ("in", member_names)},
+			fields=["name", "photo"],
+		):
+			photos[record.name] = record.photo
+
+	for row in rows:
+		row["photo"] = photos.get(row["member"])
+	for member in candidates:
+		member["photo"] = photos.get(member.name)
+
 	return {
 		"session": {
 			"name": doc.name,

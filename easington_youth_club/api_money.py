@@ -252,6 +252,51 @@ def save_month_end(month: str, bank_balance: float | None = None, notes: str = "
 	}
 
 
+@frappe.whitelist(methods=["POST"])
+def set_opening_balance(amount: float, date: str = "", note: str = "") -> dict:
+	"""Post the one-off balance brought forward when the club moves onto the app."""
+	if not frappe.has_permission("Cashbook Entry", "create"):
+		frappe.throw(_("Only the treasurer can set an opening balance."), frappe.PermissionError)
+
+	if flt(amount) <= 0:
+		frappe.throw(_("Enter the balance brought forward."))
+
+	if frappe.db.exists(
+		"Cashbook Entry",
+		{"docstatus": 1, "description": "Opening balance carried forward"},
+	):
+		frappe.throw(_("An opening balance has already been recorded. Amend that entry instead."))
+
+	category = "Opening balance"
+	if not frappe.db.exists("Cashbook Category", category):
+		frappe.get_doc(
+			{
+				"doctype": "Cashbook Category",
+				"category_name": category,
+				"entry_type": "Income",
+				"rp_heading": "Balance brought forward",
+				"enabled": 1,
+				"notes": "One-off opening balance recorded when the club moved onto the app.",
+			}
+		).insert(ignore_permissions=True)
+
+	entry = frappe.get_doc(
+		{
+			"doctype": "Cashbook Entry",
+			"entry_type": "Income",
+			"date": date or today(),
+			"category": category,
+			"amount": flt(amount),
+			"method": "Other",
+			"description": "Opening balance carried forward",
+			"reference": note or None,
+		}
+	)
+	entry.insert()
+	entry.submit()
+	return {"name": entry.name, "amount": flt(entry.amount)}
+
+
 @frappe.whitelist()
 def export_cashbook(from_date: str, to_date: str) -> dict:
 	rows = frappe.get_all(

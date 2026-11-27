@@ -45,15 +45,16 @@
 
 			<div class="flex items-center justify-between">
 				<h2 class="section-title">Entries</h2>
-				<div class="flex gap-2">
+				<div class="flex flex-wrap gap-2">
 					<button class="btn-ghost !px-4 !py-2 text-xs" @click="exportCsv('month')">Export month</button>
-					<button class="btn-primary !px-4 !py-2 text-xs" @click="showForm = !showForm">
+					<button v-if="canMonth" class="btn-ghost !px-4 !py-2 text-xs" @click="openOpening">Opening balance</button>
+					<button v-if="canManage" class="btn-primary !px-4 !py-2 text-xs" @click="showForm = !showForm">
 						{{ showForm ? "Close" : "+ Record money" }}
 					</button>
 				</div>
 			</div>
 
-			<div v-if="showForm" class="card p-5">
+			<div v-if="showForm && canManage" class="card p-5">
 				<div class="grid gap-3 sm:grid-cols-2">
 					<div>
 						<label class="field-label">Money</label>
@@ -161,7 +162,7 @@
 
 				<ul v-if="data.unbanked?.length" class="mt-4 divide-y divide-navy/5 rounded-2xl border border-navy/10">
 					<li v-for="entry in data.unbanked" :key="entry.name" class="flex items-center gap-3 px-4 py-3">
-						<input v-model="selectedEntries" type="checkbox" :value="entry.name" class="h-4 w-4" />
+						<input v-model="selectedEntries" type="checkbox" :value="entry.name" :disabled="!canBank" class="h-4 w-4" />
 						<span class="min-w-0 flex-1">
 							<span class="block truncate text-sm font-medium">{{ entry.category }}</span>
 							<span class="block text-xs text-navy/45">{{ prettyDate(entry.date) }} · {{ entry.description || "Session takings" }}</span>
@@ -173,7 +174,7 @@
 					Everything taken in cash has been banked.
 				</p>
 
-				<div v-if="data.unbanked?.length" class="mt-4 grid gap-3 sm:grid-cols-3">
+				<div v-if="data.unbanked?.length && canBank" class="mt-4 grid gap-3 sm:grid-cols-3">
 					<div>
 						<label class="field-label">Deposit date</label>
 						<input v-model="depositForm.deposit_date" type="date" class="field" />
@@ -251,13 +252,13 @@
 				</div>
 
 				<div class="mt-4 flex flex-wrap gap-2">
-					<button class="btn-primary" :disabled="monthSaving" @click="saveMonthEnd(false)">
+					<button v-if="canMonth" class="btn-primary" :disabled="monthSaving" @click="saveMonthEnd(false)">
 						{{ monthSaving ? "Saving…" : "Save reconciliation" }}
 					</button>
-					<button v-if="!monthEnd.record?.locked" class="btn-dark" :disabled="monthSaving" @click="saveMonthEnd(true)">
+					<button v-if="canMonth && !monthEnd.record?.locked" class="btn-dark" :disabled="monthSaving" @click="saveMonthEnd(true)">
 						Lock month
 					</button>
-					<button v-else class="btn-ghost" :disabled="monthSaving" @click="saveMonthEnd(false)">Reopen month</button>
+					<button v-if="canMonth && monthEnd.record?.locked" class="btn-ghost" :disabled="monthSaving" @click="saveMonthEnd(false)">Reopen month</button>
 					<button class="btn-ghost" @click="exportCsv('ytd')">Export year to date</button>
 				</div>
 
@@ -268,6 +269,44 @@
 				</p>
 			</div>
 		</template>
+
+		<!-- Opening balance -->
+		<Sheet
+			:open="showOpening"
+			title="Opening balance"
+			subtitle="One-off: what the club already holds on the day it moves onto the app."
+			@close="showOpening = false"
+		>
+			<div class="space-y-3">
+				<p class="rounded-2xl bg-sun/10 px-4 py-3 text-xs text-navy/60">
+					This posts a single income entry, "Opening balance carried forward". It counts towards the
+					cashbook balance but not as a session taking, so it is not treated as cash waiting to be banked.
+				</p>
+				<div>
+					<label class="field-label">Amount held</label>
+					<input v-model="openingForm.amount" type="number" step="0.01" min="0" class="field" placeholder="0.00" />
+				</div>
+				<div>
+					<label class="field-label">As at</label>
+					<input v-model="openingForm.date" type="date" class="field" />
+				</div>
+				<div>
+					<label class="field-label">Reference</label>
+					<input v-model="openingForm.note" class="field" placeholder="e.g. Barclays current account + cash tin" />
+				</div>
+				<p v-if="openingNote" class="text-sm text-teal">{{ openingNote }}</p>
+				<p v-if="openingError" class="text-sm text-coral">{{ openingError }}</p>
+			</div>
+
+			<template #footer>
+				<div class="flex gap-3">
+					<button class="btn-primary" :disabled="openingSaving" @click="saveOpening">
+						{{ openingSaving ? "Saving…" : "Record opening balance" }}
+					</button>
+					<button class="btn-ghost" @click="showOpening = false">Close</button>
+				</div>
+			</template>
+		</Sheet>
 	</div>
 </template>
 
@@ -275,13 +314,17 @@
 import { computed, onMounted, ref, watch } from "vue";
 
 import { request } from "../api";
+import { access, can } from "../access";
 import { downloadCsv, money, prettyDate } from "../format";
+import { uploadFile } from "../upload";
+import Sheet from "../components/Sheet.vue";
 
-const tabs = [
-	{ label: "Cashbook", value: "cashbook" },
-	{ label: "Banking", value: "banking" },
-	{ label: "Month end", value: "month" },
-];
+const tabs = computed(() => {
+	const out = [{ label: "Cashbook", value: "cashbook" }];
+	if (access.money.bank_view) out.push({ label: "Banking", value: "banking" });
+	if (access.money.month_end_view) out.push({ label: "Month end", value: "month" });
+	return out;
+});
 
 const activeTab = ref("cashbook");
 const month = ref(new Date().toISOString().slice(0, 7));
@@ -308,6 +351,16 @@ const monthForm = ref({ bank_balance: "", notes: "" });
 const monthSaving = ref(false);
 const monthNote = ref("");
 const monthError = ref("");
+
+const canManage = computed(() => can("money", "manage"));
+const canBank = computed(() => can("money", "bank"));
+const canMonth = computed(() => can("money", "month_end"));
+
+const showOpening = ref(false);
+const openingForm = ref({ amount: "", date: new Date().toISOString().slice(0, 10), note: "" });
+const openingSaving = ref(false);
+const openingError = ref("");
+const openingNote = ref("");
 
 const monthLabel = computed(() => {
 	const [year, mon] = month.value.split("-").map(Number);
@@ -343,19 +396,29 @@ function defaultForm() {
 }
 
 async function loadMonth() {
-	const [cashbook, monthDetail, depositRows] = await Promise.all([
-		request({ url: "/api/method/easington_youth_club.api.get_cashbook", params: { month: month.value } }),
-		request({ url: "/api/method/easington_youth_club.api.get_month_end", params: { month: month.value } }),
-		request({ url: "/api/method/easington_youth_club.api.get_deposits" }),
-	]);
+	const cashbook = await request({
+		url: "/api/method/easington_youth_club.api.get_cashbook",
+		params: { month: month.value },
+	});
+
+	const monthDetail = access.money.month_end_view
+		? await request({
+				url: "/api/method/easington_youth_club.api.get_month_end",
+				params: { month: month.value },
+			}).catch(() => null)
+		: null;
+
+	const depositRows = access.money.bank_view
+		? await request({ url: "/api/method/easington_youth_club.api.get_deposits" }).catch(() => [])
+		: [];
 
 	data.value = cashbook;
-	monthEnd.value = monthDetail;
+	monthEnd.value = monthDetail || { balance: cashbook.net || 0, income: cashbook.income, expense: cashbook.expense, record: null };
 	deposits.value = Array.isArray(depositRows) ? depositRows : [];
 	selectedEntries.value = (cashbook.unbanked || []).map((entry) => entry.name);
 	monthForm.value = {
-		bank_balance: monthDetail.record?.bank_balance ?? "",
-		notes: monthDetail.record?.notes || "",
+		bank_balance: monthDetail?.record?.bank_balance ?? "",
+		notes: monthDetail?.record?.notes || "",
 	};
 
 	if (!form.value.category) {
@@ -393,21 +456,7 @@ async function uploadReceipt(event) {
 	uploadError.value = "";
 	uploading.value = true;
 	try {
-		const body = new FormData();
-		body.append("file", file);
-		body.append("is_private", "1");
-		body.append("doctype", "Cashbook Entry");
-
-		const response = await fetch("/api/method/upload_file", {
-			method: "POST",
-			headers: { "X-Frappe-CSRF-Token": window.csrf_token || "" },
-			body,
-		});
-		const payload = await response.json();
-		if (!response.ok || payload.exc) {
-			throw new Error(payload.message || "The receipt could not be uploaded.");
-		}
-		form.value.receipt = payload.message.file_url;
+		form.value.receipt = await uploadFile(file, "Cashbook Entry");
 		receiptName.value = file.name;
 	} catch (e) {
 		uploadError.value = e?.message || "The receipt could not be uploaded.";
@@ -518,6 +567,33 @@ async function exportCsv(scope) {
 	];
 
 	downloadCsv(`eyc-cashbook-${from}-to-${to}.csv`, rows);
+}
+
+function openOpening() {
+	openingError.value = "";
+	openingNote.value = "";
+	openingForm.value = { amount: "", date: new Date().toISOString().slice(0, 10), note: "" };
+	showOpening.value = true;
+}
+
+async function saveOpening() {
+	openingError.value = "";
+	openingNote.value = "";
+	openingSaving.value = true;
+	try {
+		const result = await request({
+			url: "/api/method/easington_youth_club.api.set_opening_balance",
+			method: "POST",
+			params: openingForm.value,
+		});
+		await loadMonth();
+		openingNote.value = `${money(result.amount)} recorded as the opening balance.`;
+		openingForm.value.amount = "";
+	} catch (e) {
+		openingError.value = e?.message || "Could not record the opening balance.";
+	} finally {
+		openingSaving.value = false;
+	}
 }
 
 onMounted(loadMonth);

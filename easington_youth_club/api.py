@@ -4,6 +4,7 @@ The endpoints are split by the module they serve, then re-exported here so the
 front end keeps one stable prefix: `easington_youth_club.api.<method>`.
 """
 
+from easington_youth_club.api_access import get_my_access  # noqa: F401
 from easington_youth_club.api_compliance import (  # noqa: F401
 	add_dbs_check,
 	add_training,
@@ -34,6 +35,7 @@ from easington_youth_club.api_members import (  # noqa: F401
 	create_member,
 	get_member,
 	get_members,
+	import_members,
 	remove_member_guardian,
 	save_medical,
 	set_member_guardian_flags,
@@ -49,6 +51,7 @@ from easington_youth_club.api_money import (  # noqa: F401
 	get_deposits,
 	get_month_end,
 	save_month_end,
+	set_opening_balance,
 )
 from easington_youth_club.api_sessions import (  # noqa: F401
 	create_session,

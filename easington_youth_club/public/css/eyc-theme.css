@@ -1,0 +1,268 @@
+/* Keep the desk focused on the club: hide the framework shortcut tile. */
+.icons .desktop-icon:has(a[data-original-title="Framework"]) {
+	display: none;
+}
+
+/* ==========================================================================
+   Easington Youth Club — desk theme
+   Brand palette from the club website; calmer surfaces, softer corners.
+   ========================================================================== */
+
+:root {
+	--eyc-navy: #17213a;
+	--eyc-navy-soft: #24304d;
+	--eyc-teal: #00a6a6;
+	--eyc-coral: #ff715b;
+	--eyc-sun: #ffc857;
+	--eyc-paper: #f7f7f3;
+	--eyc-card: #ffffff;
+	--eyc-line: #e6e6df;
+	--eyc-muted: #6b7280;
+	--eyc-radius: 14px;
+}
+
+/* Canvas and type ---------------------------------------------------------- */
+
+body,
+.desktop-page,
+.main-section,
+.page-container,
+.content,
+.page-body {
+	background: var(--eyc-paper) !important;
+}
+
+/* Let the workspace cards sit on the paper, not on a white sheet. */
+.content .container,
+.container,
+.page-content {
+	background: transparent !important;
+}
+
+body {
+	-webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+.page-title,
+.workspace-title,
+.title-text {
+	color: var(--eyc-navy);
+	letter-spacing: -0.015em;
+}
+
+/* Sidebar ------------------------------------------------------------------ */
+
+.standard-sidebar-item,
+.sidebar-item {
+	border-radius: 9px;
+	padding-top: 7px;
+	padding-bottom: 7px;
+	transition: background 120ms ease, color 120ms ease;
+}
+
+.standard-sidebar-item:hover,
+.sidebar-item:hover {
+	background: rgba(23, 33, 58, 0.05);
+}
+
+.standard-sidebar-item.selected,
+.sidebar-item.active,
+.standard-sidebar-item.active {
+	background: rgba(0, 166, 166, 0.13);
+	color: var(--eyc-navy);
+	font-weight: 600;
+}
+
+.sidebar-group-label,
+.standard-sidebar-label,
+.sidebar-label {
+	font-size: 11px;
+	letter-spacing: 0.09em;
+	text-transform: uppercase;
+	color: var(--eyc-muted);
+}
+
+/* Dock / app rail ---------------------------------------------------------- */
+
+.dock {
+	background: var(--eyc-navy);
+	border-radius: 0 16px 16px 0;
+	box-shadow: 0 24px 60px -30px rgba(23, 33, 58, 0.6);
+}
+
+.dock-item {
+	border-radius: 10px;
+	color: rgba(255, 255, 255, 0.7);
+}
+
+.dock-item:hover {
+	background: rgba(255, 255, 255, 0.1);
+	color: #fff;
+}
+
+.dock-item.active,
+.dock-item[aria-current="true"] {
+	background: rgba(0, 166, 166, 0.28);
+	color: #fff;
+}
+
+/* Cards and workspace widgets ---------------------------------------------- */
+
+.card,
+.frappe-card,
+.widget,
+.widget-group,
+.links-widget-box,
+.shortcut-widget-box,
+.number-widget-box {
+	border-radius: var(--eyc-radius) !important;
+	background: var(--eyc-card);
+	border: 1px solid var(--eyc-line) !important;
+	box-shadow: 0 1px 2px rgba(23, 33, 58, 0.04) !important;
+}
+
+.widget,
+.links-widget-box,
+.shortcut-widget-box {
+	padding: 18px 20px;
+	transition: box-shadow 140ms ease, transform 140ms ease;
+}
+
+.widget:hover,
+.links-widget-box:hover,
+.shortcut-widget-box:hover {
+	box-shadow: 0 14px 30px -22px rgba(23, 33, 58, 0.55) !important;
+	transform: translateY(-1px);
+}
+
+.widget-head,
+.widget-title,
+.links-widget-box .widget-head {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: var(--eyc-muted);
+	margin-bottom: 10px;
+}
+
+.widget-body a,
+.links-widget-box a,
+.shortcut-widget-box a {
+	color: var(--eyc-navy);
+	border-radius: 8px;
+	padding: 3px 6px;
+	margin-left: -6px;
+	display: inline-block;
+	transition: background 120ms ease;
+}
+
+.widget-body a:hover,
+.links-widget-box a:hover,
+.shortcut-widget-box a:hover {
+	background: rgba(0, 166, 166, 0.1);
+	color: var(--eyc-navy);
+}
+
+/* Buttons ------------------------------------------------------------------ */
+
+.btn {
+	border-radius: 10px;
+	font-weight: 600;
+	transition: background 120ms ease, border-color 120ms ease;
+}
+
+.btn-primary,
+.btn-primary:focus,
+.btn-primary:not(:disabled):not(.disabled):active {
+	background-color: var(--eyc-navy);
+	border-color: var(--eyc-navy);
+}
+
+.btn-primary:hover {
+	background-color: var(--eyc-navy-soft);
+	border-color: var(--eyc-navy-soft);
+}
+
+.btn-default,
+.btn-secondary {
+	border-color: var(--eyc-line);
+	background: #fff;
+}
+
+.btn-default:hover,
+.btn-secondary:hover {
+	border-color: #cfcfc6;
+	background: #fbfbf9;
+}
+
+/* Inputs ------------------------------------------------------------------- */
+
+.form-control,
+.input-with-feedback,
+.awesomplete > input {
+	border-radius: 10px;
+	border-color: var(--eyc-line);
+	background: #fff;
+}
+
+.form-control:focus,
+.input-with-feedback:focus {
+	border-color: var(--eyc-teal);
+	box-shadow: 0 0 0 3px rgba(0, 166, 166, 0.15);
+}
+
+/* Lists and tables --------------------------------------------------------- */
+
+.list-row-head,
+.grid-heading-row {
+	background: transparent;
+	border-bottom: 1px solid var(--eyc-line);
+}
+
+.list-row-head .list-row-col,
+.grid-heading-row .grid-heading-row {
+	font-size: 11px;
+	letter-spacing: 0.07em;
+	text-transform: uppercase;
+	color: var(--eyc-muted);
+	font-weight: 700;
+}
+
+.list-row:hover,
+.grid-row:hover {
+	background: rgba(0, 166, 166, 0.06);
+}
+
+/* Page header -------------------------------------------------------------- */
+
+.page-head {
+	border-bottom: 1px solid var(--eyc-line);
+	background: transparent;
+}
+
+.page-head .title-text {
+	font-weight: 700;
+}
+
+/* Scrollbars --------------------------------------------------------------- */
+
+::-webkit-scrollbar {
+	width: 10px;
+	height: 10px;
+}
+
+::-webkit-scrollbar-thumb {
+	background: rgba(23, 33, 58, 0.18);
+	border-radius: 8px;
+	border: 2px solid transparent;
+	background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: rgba(23, 33, 58, 0.3);
+	background-clip: content-box;
+}

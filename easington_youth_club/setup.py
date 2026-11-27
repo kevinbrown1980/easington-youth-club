@@ -1277,6 +1277,16 @@ def remove_custom_sidebars() -> None:
 	frappe.db.commit()
 
 
+def reset_dock() -> None:
+	"""Remove the site's dock record so migrate re-imports it from the app file."""
+	if frappe.db.exists("Dock", "easington_youth_club"):
+		frappe.delete_doc("Dock", "easington_youth_club", force=True, ignore_permissions=True)
+		frappe.db.commit()
+		print("dock removed - run migrate to re-import")
+	else:
+		print("no dock to remove")
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

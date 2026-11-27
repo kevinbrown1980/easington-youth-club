@@ -1,0 +1,140 @@
+{
+ "actions": [],
+ "creation": "2026-11-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "club_name",
+  "charity_number",
+  "column_break_contact",
+  "email",
+  "safeguarding_email",
+  "section_address",
+  "address",
+  "section_fees",
+  "default_session_fee",
+  "currency",
+  "section_age_bands",
+  "junior_max_age",
+  "senior_min_age",
+  "senior_max_age"
+ ],
+ "fields": [
+  {
+   "default": "Easington Youth Club",
+   "fieldname": "club_name",
+   "fieldtype": "Data",
+   "label": "Club Name",
+   "reqd": 1
+  },
+  {
+   "default": "1196443",
+   "fieldname": "charity_number",
+   "fieldtype": "Data",
+   "label": "Charity Number"
+  },
+  {
+   "fieldname": "column_break_contact",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "hello@easingtonyouthclub.org.uk",
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email",
+   "options": "Email"
+  },
+  {
+   "default": "safeguarding@easingtonyouthclub.org.uk",
+   "fieldname": "safeguarding_email",
+   "fieldtype": "Data",
+   "label": "Safeguarding Email",
+   "options": "Email"
+  },
+  {
+   "fieldname": "section_address",
+   "fieldtype": "Section Break",
+   "label": "Address"
+  },
+  {
+   "default": "Beck Lane, Easington, East Riding of Yorkshire, HU12 0TX",
+   "fieldname": "address",
+   "fieldtype": "Small Text",
+   "label": "Address"
+  },
+  {
+   "fieldname": "section_fees",
+   "fieldtype": "Section Break",
+   "label": "Session Fees"
+  },
+  {
+   "default": "1.50",
+   "description": "Default fee charged per young person per session.",
+   "fieldname": "default_session_fee",
+   "fieldtype": "Currency",
+   "label": "Default Session Fee",
+   "non_negative": 1
+  },
+  {
+   "default": "GBP",
+   "fieldname": "currency",
+   "fieldtype": "Data",
+   "label": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_age_bands",
+   "fieldtype": "Section Break",
+   "label": "Age Bands"
+  },
+  {
+   "default": "11",
+   "description": "Junior Youth Club is for children up to and including this age.",
+   "fieldname": "junior_max_age",
+   "fieldtype": "Int",
+   "label": "Junior Maximum Age"
+  },
+  {
+   "default": "11",
+   "fieldname": "senior_min_age",
+   "fieldtype": "Int",
+   "label": "Senior Minimum Age"
+  },
+  {
+   "default": "18",
+   "fieldname": "senior_max_age",
+   "fieldtype": "Int",
+   "label": "Senior Maximum Age"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-11-27 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Governance",
+ "name": "EYC Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Trustee",
+   "share": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

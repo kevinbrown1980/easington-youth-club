@@ -1,0 +1,113 @@
+{
+ "app": "easington_youth_club",
+ "charts": [],
+ "content": "[{\"id\":\"home-today\",\"type\":\"paragraph\",\"data\":{\"text\":\"Tonight\",\"col\":12}},{\"id\":\"home-sc1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Run a Register\",\"col\":3}},{\"id\":\"home-sc2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Members\",\"col\":3}},{\"id\":\"home-sc3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Cashbook\",\"col\":3}},{\"id\":\"home-sc4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Policies\",\"col\":3}},{\"id\":\"home-modules\",\"type\":\"paragraph\",\"data\":{\"text\":\"Modules\",\"col\":12}},{\"id\":\"home-m1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Membership\",\"col\":3}},{\"id\":\"home-m2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sessions\",\"col\":3}},{\"id\":\"home-m3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Money\",\"col\":3}},{\"id\":\"home-m4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Compliance\",\"col\":3}},{\"id\":\"home-m5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Governance\",\"col\":3}},{\"id\":\"home-m6\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Website\",\"col\":3}}]",
+ "creation": "2026-11-27 12:30:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "home",
+ "idx": 0,
+ "indicator_color": "blue",
+ "is_hidden": 0,
+ "label": "Easington Youth Club",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2026-11-27 20:30:00.000000",
+ "modified_by": "Administrator",
+ "module": "Governance",
+ "name": "Easington Youth Club",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 0.0,
+ "shortcuts": [
+  {
+   "color": "Green",
+   "doc_view": "New",
+   "label": "Run a Register",
+   "link_to": "Club Session",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Members",
+   "link_to": "Member",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Cashbook",
+   "link_to": "Cashbook Entry",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Policies",
+   "link_to": "Policy",
+   "stats_filter": "[]",
+   "type": "DocType"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Membership",
+   "link_to": "/app/membership",
+   "stats_filter": "[]",
+   "type": "URL"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Sessions",
+   "link_to": "/app/sessions",
+   "stats_filter": "[]",
+   "type": "URL"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Money",
+   "link_to": "/app/money",
+   "stats_filter": "[]",
+   "type": "URL"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Compliance",
+   "link_to": "/app/compliance",
+   "stats_filter": "[]",
+   "type": "URL"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Governance",
+   "link_to": "/app/governance",
+   "stats_filter": "[]",
+   "type": "URL"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "List",
+   "label": "Website",
+   "link_to": "/app/website",
+   "stats_filter": "[]",
+   "type": "URL"
+  }
+ ],
+ "title": "Easington Youth Club",
+ "type": "Workspace"
+}

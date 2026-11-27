@@ -1,0 +1,259 @@
+{
+ "actions": [],
+ "autoname": "EYC-SES-.YYYY.-.#####",
+ "creation": "2026-11-27 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "session_type",
+  "date",
+  "column_break_when",
+  "start_time",
+  "end_time",
+  "venue",
+  "section_leaders",
+  "lead_leader",
+  "second_leader",
+  "fee_per_attendee",
+  "section_attendance",
+  "attendance",
+  "expected_attendance",
+  "section_cash",
+  "float_amount",
+  "expected_takings",
+  "column_break_cash",
+  "cash_counted",
+  "variance",
+  "section_counted",
+  "counted_by",
+  "second_counter",
+  "column_break_banking",
+  "banked_amount",
+  "banked_date",
+  "section_notes",
+  "notes"
+ ],
+ "fields": [
+  {
+   "default": "Junior Youth Club",
+   "fieldname": "session_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Session Type",
+   "options": "Junior Youth Club\nSenior Youth Club\nDofE\nEvent\nOther",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Date",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_when",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_time",
+   "fieldtype": "Time",
+   "label": "Start Time"
+  },
+  {
+   "fieldname": "end_time",
+   "fieldtype": "Time",
+   "label": "End Time"
+  },
+  {
+   "default": "Easington Youth Club, Beck Lane",
+   "fieldname": "venue",
+   "fieldtype": "Data",
+   "label": "Venue"
+  },
+  {
+   "fieldname": "section_leaders",
+   "fieldtype": "Section Break",
+   "label": "Leaders"
+  },
+  {
+   "fieldname": "lead_leader",
+   "fieldtype": "Link",
+   "label": "Lead Leader",
+   "options": "User"
+  },
+  {
+   "fieldname": "second_leader",
+   "fieldtype": "Link",
+   "label": "Second Leader",
+   "options": "User"
+  },
+  {
+   "default": "1.50",
+   "description": "Fee charged per young person attending this session.",
+   "fieldname": "fee_per_attendee",
+   "fieldtype": "Currency",
+   "label": "Fee per Attendee",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "section_attendance",
+   "fieldtype": "Section Break",
+   "label": "Register"
+  },
+  {
+   "fieldname": "attendance",
+   "fieldtype": "Table",
+   "label": "Attendance",
+   "options": "Attendance Entry"
+  },
+  {
+   "fieldname": "expected_attendance",
+   "fieldtype": "Int",
+   "label": "Attending",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_cash",
+   "fieldtype": "Section Break",
+   "label": "Cash Reconciliation"
+  },
+  {
+   "description": "Cash in the tin at the start of the session, if a float was used.",
+   "fieldname": "float_amount",
+   "fieldtype": "Currency",
+   "label": "Float",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "expected_takings",
+   "fieldtype": "Currency",
+   "label": "Expected Takings",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_cash",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "cash_counted",
+   "fieldtype": "Currency",
+   "label": "Cash Counted",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "variance",
+   "fieldtype": "Currency",
+   "label": "Variance",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_counted",
+   "fieldtype": "Section Break",
+   "label": "Counted and Banked"
+  },
+  {
+   "description": "Who counted the cash. Your financial controls policy asks for this to be recorded.",
+   "fieldname": "counted_by",
+   "fieldtype": "Link",
+   "label": "Counted By",
+   "options": "User"
+  },
+  {
+   "description": "A second counter where practical, and required when the count does not match expectations.",
+   "fieldname": "second_counter",
+   "fieldtype": "Link",
+   "label": "Second Counter",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_banking",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "banked_amount",
+   "fieldtype": "Currency",
+   "label": "Amount Banked",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "banked_date",
+   "fieldtype": "Date",
+   "label": "Banked On"
+  },
+  {
+   "fieldname": "section_notes",
+   "fieldtype": "Section Break",
+   "label": "Notes"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Sessions",
+ "name": "Club Session",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Club Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Youth Club Leader",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Treasurer",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trustee"
+  }
+ ],
+ "sort_field": "date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

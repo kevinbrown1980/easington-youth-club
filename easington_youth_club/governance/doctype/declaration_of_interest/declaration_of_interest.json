@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "autoname": "EYC-DOI-.####",
+ "creation": "2026-11-27 16:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "trustee",
+  "trustee_name",
+  "column_break_meta",
+  "declared_on",
+  "reviewed_on",
+  "section_detail",
+  "nature",
+  "details",
+  "section_action",
+  "action_taken",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "trustee",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Trustee",
+   "options": "Trustee",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "trustee.full_name",
+   "fieldname": "trustee_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Name",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_meta",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Today",
+   "fieldname": "declared_on",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Declared On"
+  },
+  {
+   "fieldname": "reviewed_on",
+   "fieldtype": "Date",
+   "label": "Reviewed On"
+  },
+  {
+   "fieldname": "section_detail",
+   "fieldtype": "Section Break",
+   "label": "Interest"
+  },
+  {
+   "default": "Financial",
+   "fieldname": "nature",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Nature",
+   "options": "Financial\nPersonal\nFamily\nOther"
+  },
+  {
+   "fieldname": "details",
+   "fieldtype": "Small Text",
+   "label": "Details",
+   "reqd": 1
+  },
+  {
+   "fieldname": "section_action",
+   "fieldtype": "Section Break",
+   "label": "How It Was Managed"
+  },
+  {
+   "fieldname": "action_taken",
+   "fieldtype": "Small Text",
+   "label": "Action Taken"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-11-27 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Governance",
+ "name": "Declaration of Interest",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Trustee",
+   "write": 1
+  },
+  {
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "Club Manager"
+  }
+ ],
+ "sort_field": "declared_on",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

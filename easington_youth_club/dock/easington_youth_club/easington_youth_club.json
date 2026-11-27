@@ -18,7 +18,7 @@
    "hidden": 0,
    "icon": "users",
    "link_to": "Membership",
-   "link_type": "Workspace",
+   "link_type": "Sidebar",
    "title": "Membership"
   },
   {
@@ -26,7 +26,7 @@
    "hidden": 0,
    "icon": "calendar-days",
    "link_to": "Sessions",
-   "link_type": "Workspace",
+   "link_type": "Sidebar",
    "title": "Sessions"
   },
   {
@@ -34,7 +34,7 @@
    "hidden": 0,
    "icon": "wallet",
    "link_to": "Money",
-   "link_type": "Workspace",
+   "link_type": "Sidebar",
    "title": "Money"
   },
   {
@@ -42,7 +42,7 @@
    "hidden": 0,
    "icon": "shield",
    "link_to": "Compliance",
-   "link_type": "Workspace",
+   "link_type": "Sidebar",
    "title": "Compliance"
   },
   {
@@ -50,15 +50,15 @@
    "hidden": 0,
    "icon": "landmark",
    "link_to": "Governance",
-   "link_type": "Workspace",
+   "link_type": "Sidebar",
    "title": "Governance"
   },
   {
    "added": 1,
    "hidden": 0,
    "icon": "globe",
-   "link_to": "Website",
-   "link_type": "Workspace",
+   "link_to": "Web Content",
+   "link_type": "Sidebar",
    "title": "Website"
   }
  ],

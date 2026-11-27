@@ -1268,6 +1268,15 @@ def seed_sidebars() -> None:
 	print("sidebars ready")
 
 
+def remove_custom_sidebars() -> None:
+	"""Modules now derive their own sidebar; drop the ones seeded earlier."""
+	for name in ("Membership", "Sessions", "Money", "Compliance", "Governance", "Website"):
+		if frappe.db.exists("Sidebar", name):
+			frappe.delete_doc("Sidebar", name, force=True, ignore_permissions=True)
+			print(f"removed sidebar {name}")
+	frappe.db.commit()
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

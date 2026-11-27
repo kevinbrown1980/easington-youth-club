@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+	<meta property="og:title" content="{{ title }}">
+	<meta property="og:description" content="{{ description }}">
+	<meta property="og:type" content="website">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">Wednesday evenings</p>
+		<h1>Somewhere to meet, have fun and be yourself.</h1>
+		<p>Two sessions, split by age, so the activities and the atmosphere work for the young people in the room.</p>
+		<div class="eyc-actions">
+			<a class="eyc-btn eyc-btn-primary" href="/join">Let us know you're coming</a>
+			<a class="eyc-btn eyc-btn-ghost" href="#junior">Junior</a>
+			<a class="eyc-btn eyc-btn-ghost" href="#senior">Senior</a>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section" id="junior">
+	<div class="wrap eyc-split">
+		<div>
+			<p class="eyebrow">Junior Youth Club</p>
+			<h2>Up to age 11</h2>
+			<p class="eyc-meta"><strong>Wednesday</strong> &middot; 4:00&ndash;5:30pm &middot; <span class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</span></p>
+			<p>A relaxed, friendly session where children can play, create and spend time together. Parents and carers are welcome to stay for a tea or coffee while the session is running.</p>
+			<h3 style="margin-top: 28px">What you might find</h3>
+			<ul>
+				<li>Crafts and creative activities</li>
+				<li>Toys, games, pool and table games</li>
+				<li>Cooking activities</li>
+				<li>Outdoor play and sports on the field</li>
+				<li>Computers and games consoles</li>
+			</ul>
+			<div class="eyc-actions"><a class="eyc-btn eyc-btn-primary" href="/join">Join the club</a></div>
+		</div>
+		<div class="eyc-card">
+			<h3>First visit?</h3>
+			<p>Just come along to the session that fits your age, or <a href="/join">send us a message</a> first. There's nothing to fill in on the night.</p>
+			<p class="eyc-meta">Fees are paid at the door. If cost is a worry, please talk to us &mdash; we would much rather a young person came.</p>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section eyc-section--paper" id="senior">
+	<div class="wrap eyc-split">
+		<div class="eyc-card">
+			<h3>Your evening, your choice</h3>
+			<p>Come for the activities or just come to hang out. Nobody is made to join in with anything.</p>
+			<p class="eyc-meta">Our Young People's Behaviour Code keeps it simple: be kind, be safe, be respectful.</p>
+		</div>
+		<div>
+			<p class="eyebrow">Senior Youth Club</p>
+			<h2>Ages 11&ndash;18</h2>
+			<p class="eyc-meta"><strong>Wednesday</strong> &middot; 6:30&ndash;8:30pm &middot; <span class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</span></p>
+			<p>Somewhere to meet friends, get involved with activities, or simply spend some time relaxing.</p>
+			<h3 style="margin-top: 28px">What you might find</h3>
+			<ul>
+				<li>Football and other sports</li>
+				<li>Pool, darts and table tennis</li>
+				<li>Gaming, including Minecraft and Roblox</li>
+				<li>3D printing and technology</li>
+				<li>Cooking, and a chill-out space with the big screen</li>
+			</ul>
+			<div class="eyc-actions"><a class="eyc-btn eyc-btn-primary" href="/join">Join the club</a></div>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section">
+	<div class="wrap">
+		<p class="eyebrow">Keeping young people safe</p>
+		<h2>Safeguarding is everyone's responsibility</h2>
+		<p class="lede">If something doesn't feel right, or you're worried about a young person, please speak up. You don't need to be certain, and you don't need to investigate.</p>
+		<div class="eyc-grid eyc-grid--2" style="margin-top: 32px">
+			<div class="eyc-card eyc-card--flat">
+				<h3>Designated Safeguarding Lead</h3>
+				<p>Stephen Bailey, Youth Club Leader &mdash; the main contact for safeguarding concerns.</p>
+				<p><a href="mailto:safeguarding@easingtonyouthclub.org.uk"><strong>safeguarding@easingtonyouthclub.org.uk</strong></a></p>
+			</div>
+			<div class="eyc-card eyc-card--flat">
+				<h3>If a young person is in danger</h3>
+				<p>Call 999. You can also contact East Riding's Safeguarding and Partnership Hub on 01482 395500, or the NSPCC on 0808 800 5000.</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-cta">
+	<div class="wrap eyc-split">
+		<div>
+			<h2>See you on a Wednesday</h2>
+			<p>Turn up on the night, or send us a message first and we'll tell you what to expect.</p>
+		</div>
+		<div class="eyc-actions">
+			<a class="eyc-btn" href="/join">Join the club</a>
+		</div>
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

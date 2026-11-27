@@ -887,6 +887,16 @@ def seed_web_forms() -> None:
 		).insert(ignore_permissions=True)
 
 
+def set_home_page() -> None:
+	"""Serve the club homepage at the site root."""
+	settings = frappe.get_single("Website Settings")
+	settings.home_page = "index"
+	settings.app_name = "Easington Youth Club"
+	settings.save(ignore_permissions=True)
+	frappe.db.commit()
+	print("home page:", frappe.db.get_single_value("Website Settings", "home_page"))
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

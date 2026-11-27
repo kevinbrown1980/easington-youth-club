@@ -1,0 +1,427 @@
+/* Easington Youth Club - site design system
+   Brand tokens taken from the club's existing theme. */
+
+:root {
+	--navy: #17213a;
+	--navy-soft: #24304d;
+	--teal: #00a6a6;
+	--coral: #ff715b;
+	--sun: #ffc857;
+	--leaf: #4caf50;
+	--paper: #fafaf7;
+	--white: #ffffff;
+	--ink: #1b2333;
+	--muted: #5c6478;
+	--line: rgba(23, 33, 58, 0.12);
+
+	--font: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+	--hand: "Caveat", "Segoe Script", cursive;
+
+	--radius: 18px;
+	--radius-lg: 28px;
+	--shadow: 0 18px 40px -24px rgba(23, 33, 58, 0.45);
+	--wrap: 1120px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body.eyc {
+	margin: 0;
+	background: var(--paper);
+	color: var(--ink);
+	font-family: var(--font);
+	font-size: 17px;
+	line-height: 1.65;
+	-webkit-font-smoothing: antialiased;
+}
+
+.eyc a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.eyc h1,
+.eyc h2,
+.eyc h3 {
+	margin: 0 0 0.5em;
+	line-height: 1.12;
+	letter-spacing: -0.02em;
+	font-weight: 800;
+}
+
+.eyc h1 {
+	font-size: clamp(2.4rem, 6vw, 4rem);
+}
+
+.eyc h2 {
+	font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+}
+
+.eyc h3 {
+	font-size: 1.2rem;
+}
+
+.eyc p {
+	margin: 0 0 1em;
+}
+
+.eyc .wrap {
+	width: 100%;
+	max-width: var(--wrap);
+	margin: 0 auto;
+	padding: 0 24px;
+}
+
+.eyc .eyebrow {
+	text-transform: uppercase;
+	letter-spacing: 0.18em;
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: var(--teal);
+	margin-bottom: 14px;
+}
+
+.eyc .lede {
+	font-size: 1.15rem;
+	color: var(--muted);
+	max-width: 58ch;
+}
+
+/* Header */
+.eyc-header {
+	background: var(--navy);
+	color: var(--white);
+	position: sticky;
+	top: 0;
+	z-index: 20;
+}
+
+.eyc-header .wrap {
+	display: flex;
+	align-items: center;
+	gap: 28px;
+	min-height: 76px;
+}
+
+.eyc-brand {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-weight: 800;
+	letter-spacing: -0.01em;
+}
+
+.eyc-brand img {
+	height: 40px;
+	width: auto;
+	display: block;
+}
+
+.eyc-nav {
+	display: flex;
+	gap: 22px;
+	margin-left: auto;
+	font-size: 0.9rem;
+	font-weight: 600;
+}
+
+.eyc-nav a {
+	padding: 6px 0;
+	border-bottom: 2px solid transparent;
+}
+
+.eyc-nav a:hover,
+.eyc-nav a[aria-current="page"] {
+	border-bottom-color: var(--teal);
+}
+
+.eyc-donate {
+	background: var(--coral);
+	color: var(--white);
+	padding: 10px 18px;
+	border-radius: 999px;
+	font-weight: 700;
+	font-size: 0.9rem;
+	white-space: nowrap;
+}
+
+.eyc-donate:hover {
+	background: #ff5c43;
+}
+
+/* Hero */
+.eyc-hero {
+	background: var(--navy);
+	color: var(--white);
+	padding: 72px 0 84px;
+	position: relative;
+	overflow: hidden;
+}
+
+.eyc-hero::after {
+	content: "";
+	position: absolute;
+	right: -120px;
+	top: -80px;
+	width: 420px;
+	height: 420px;
+	border-radius: 50%;
+	background: radial-gradient(circle, rgba(0, 166, 166, 0.35), transparent 68%);
+	pointer-events: none;
+}
+
+.eyc-hero .eyebrow {
+	color: var(--sun);
+}
+
+.eyc-hero p {
+	color: rgba(255, 255, 255, 0.82);
+	max-width: 46ch;
+	font-size: 1.15rem;
+}
+
+.eyc-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px;
+	margin-top: 28px;
+}
+
+.eyc-btn {
+	display: inline-block;
+	padding: 14px 24px;
+	border-radius: 999px;
+	font-weight: 700;
+	font-size: 0.95rem;
+	border: 2px solid transparent;
+}
+
+.eyc-btn-primary {
+	background: var(--teal);
+	color: var(--white);
+}
+
+.eyc-btn-primary:hover {
+	background: #009494;
+}
+
+.eyc-btn-ghost {
+	border-color: rgba(255, 255, 255, 0.35);
+	color: var(--white);
+}
+
+.eyc-btn-ghost:hover {
+	border-color: var(--white);
+}
+
+/* Sections */
+.eyc-section {
+	padding: 76px 0;
+}
+
+.eyc-section--tight {
+	padding: 52px 0;
+}
+
+.eyc-section--paper {
+	background: var(--white);
+}
+
+.eyc-grid {
+	display: grid;
+	gap: 22px;
+}
+
+.eyc-grid--3 {
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.eyc-grid--2 {
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+/* Cards */
+.eyc-card {
+	background: var(--white);
+	border: 1px solid var(--line);
+	border-radius: var(--radius);
+	padding: 26px;
+	box-shadow: var(--shadow);
+}
+
+.eyc-card--flat {
+	box-shadow: none;
+}
+
+.eyc-card h3 {
+	margin-bottom: 6px;
+}
+
+.eyc-card p:last-child {
+	margin-bottom: 0;
+}
+
+.eyc-card .tag {
+	display: inline-block;
+	font-size: 0.7rem;
+	font-weight: 800;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	padding: 4px 10px;
+	border-radius: 999px;
+	margin-bottom: 12px;
+}
+
+.tag--junior {
+	background: rgba(255, 200, 87, 0.22);
+	color: #8a6100;
+}
+
+.tag--senior {
+	background: rgba(0, 166, 166, 0.16);
+	color: #006b6b;
+}
+
+.tag--dofe {
+	background: rgba(255, 113, 91, 0.16);
+	color: #b83c28;
+}
+
+.eyc-meta {
+	font-size: 0.86rem;
+	color: var(--muted);
+	margin: 10px 0 0;
+}
+
+.eyc-fee {
+	font-weight: 800;
+	color: var(--navy);
+}
+
+/* Split feature */
+.eyc-split {
+	display: grid;
+	grid-template-columns: 1.1fr 0.9fr;
+	gap: 48px;
+	align-items: center;
+}
+
+@media (max-width: 860px) {
+	.eyc-split {
+		grid-template-columns: 1fr;
+		gap: 28px;
+	}
+}
+
+/* Facts strip */
+.eyc-facts {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+	gap: 18px;
+	border-top: 1px solid var(--line);
+	padding-top: 28px;
+	margin-top: 40px;
+}
+
+.eyc-fact strong {
+	display: block;
+	font-size: 1.9rem;
+	letter-spacing: -0.03em;
+	color: var(--navy);
+}
+
+.eyc-fact span {
+	font-size: 0.86rem;
+	color: var(--muted);
+}
+
+/* CTA band */
+.eyc-cta {
+	background: var(--teal);
+	color: var(--white);
+	padding: 56px 0;
+}
+
+.eyc-cta p {
+	color: rgba(255, 255, 255, 0.9);
+	margin-bottom: 0;
+}
+
+.eyc-cta .eyc-btn {
+	background: var(--white);
+	color: var(--navy);
+}
+
+/* Footer */
+.eyc-footer {
+	background: var(--navy);
+	color: rgba(255, 255, 255, 0.72);
+	padding: 56px 0 36px;
+	font-size: 0.9rem;
+}
+
+.eyc-footer h4 {
+	color: var(--white);
+	font-size: 0.78rem;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	margin: 0 0 14px;
+}
+
+.eyc-footer .wrap {
+	display: grid;
+	grid-template-columns: 1.4fr 1fr 1fr;
+	gap: 40px;
+}
+
+@media (max-width: 760px) {
+	.eyc-footer .wrap {
+		grid-template-columns: 1fr;
+		gap: 26px;
+	}
+	.eyc-nav {
+		display: none;
+	}
+}
+
+.eyc-footer a:hover {
+	color: var(--white);
+}
+
+.eyc-footer li {
+	margin-bottom: 8px;
+	list-style: none;
+}
+
+.eyc-footer ul {
+	margin: 0;
+	padding: 0;
+}
+
+.eyc-legal {
+	margin-top: 34px;
+	padding-top: 20px;
+	border-top: 1px solid rgba(255, 255, 255, 0.12);
+	font-size: 0.78rem;
+	display: flex;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+/* Accessible focus */
+.eyc a:focus-visible,
+.eyc button:focus-visible {
+	outline: 3px solid var(--sun);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+
+/* Anchors clear the sticky header */
+.eyc [id] {
+	scroll-margin-top: 96px;
+}

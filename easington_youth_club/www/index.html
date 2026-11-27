@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+	<meta property="og:title" content="{{ title }}">
+	<meta property="og:description" content="{{ description }}">
+	<meta property="og:type" content="website">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">Easington &middot; East Riding of Yorkshire</p>
+		<h1>A place to belong.</h1>
+		<p>A welcoming place for young people to meet, learn new skills, have fun and spend time with friends in Easington and the surrounding community.</p>
+		<div class="eyc-actions">
+			<a class="eyc-btn eyc-btn-primary" href="/#sessions">See what's on</a>
+			<a class="eyc-btn eyc-btn-ghost" href="/#get-involved">Get involved</a>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section" id="sessions">
+	<div class="wrap">
+		<p class="eyebrow">Weekly sessions</p>
+		<h2>What's on this week</h2>
+		<p class="lede">Two youth club sessions every Wednesday, and Duke of Edinburgh's Award on Mondays. Turn up, or <a href="/join">let us know you're coming</a>.</p>
+
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 36px">
+			<article class="eyc-card">
+				<span class="tag tag--junior">Junior</span>
+				<h3>Junior Youth Club</h3>
+				<p class="eyc-meta"><strong>Wednesday</strong> &middot; 4:00&ndash;5:30pm<br>For children up to age 11</p>
+				<p class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</p>
+				<p>Play, crafts, cooking, games and outdoor fun. Parents and carers are welcome to stay for a tea or coffee.</p>
+				<p><a href="/youth-club#junior"><strong>About Junior &rarr;</strong></a></p>
+			</article>
+
+			<article class="eyc-card">
+				<span class="tag tag--senior">Senior</span>
+				<h3>Senior Youth Club</h3>
+				<p class="eyc-meta"><strong>Wednesday</strong> &middot; 6:30&ndash;8:30pm<br>For young people aged 11&ndash;18</p>
+				<p class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</p>
+				<p>Football, pool and table tennis, gaming, 3D printing, cooking, or just somewhere to chill with friends.</p>
+				<p><a href="/youth-club#senior"><strong>About Senior &rarr;</strong></a></p>
+			</article>
+
+			<article class="eyc-card">
+				<span class="tag tag--dofe">Duke of Edinburgh</span>
+				<h3>DofE</h3>
+				<p class="eyc-meta"><strong>Monday</strong> &middot; 6:30&ndash;8:30pm<br>Bronze &middot; Silver &middot; Gold</p>
+				<p>An official Directly Licensed Centre. Navigation, cooking, campcraft and expedition planning with our DofE Leaders.</p>
+				<p><a href="mailto:hello@easingtonyouthclub.org.uk?subject=DofE"><strong>Ask about DofE &rarr;</strong></a></p>
+			</article>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section eyc-section--paper">
+	<div class="wrap">
+		<p class="eyebrow">At the club</p>
+		<h2>There's loads to do</h2>
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 32px">
+			<div class="eyc-card eyc-card--flat"><h3>Gaming</h3><p>Computers, consoles, Minecraft and Roblox in the IT suite.</p></div>
+			<div class="eyc-card eyc-card--flat"><h3>Get creative</h3><p>Crafts, creative projects and our 3D printer.</p></div>
+			<div class="eyc-card eyc-card--flat"><h3>Get active</h3><p>Football and sports on the field, table tennis, darts and pool.</p></div>
+			<div class="eyc-card eyc-card--flat"><h3>Cook &amp; learn</h3><p>Cooking, new skills and trying something different.</p></div>
+			<div class="eyc-card eyc-card--flat"><h3>Chill out</h3><p>Sofas, the big screen and space to relax with friends.</p></div>
+			<div class="eyc-card eyc-card--flat"><h3>Outdoors</h3><p>Our own playing field and play park, right outside.</p></div>
+		</div>
+
+		<div class="eyc-facts">
+			<div class="eyc-fact"><strong>1970</strong><span>Supporting young people since</span></div>
+			<div class="eyc-fact"><strong>100%</strong><span>Volunteer-led</span></div>
+			<div class="eyc-fact"><strong>&pound;{{ "%.2f"|format(fee) }}</strong><span>Per youth club session</span></div>
+			<div class="eyc-fact"><strong>3</strong><span>DofE award levels</span></div>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section" id="venue-hire">
+	<div class="wrap eyc-split">
+		<div>
+			<p class="eyebrow">Venue hire</p>
+			<h2>A space for your next event</h2>
+			<p>Our building, kitchen, playing field, play park and large marquee are available for suitable bookings &mdash; parties, community groups, meetings and events.</p>
+			<p>Every booking helps support the club and keeps an important community facility in use.</p>
+			<div class="eyc-actions">
+				<a class="eyc-btn eyc-btn-primary" href="/venue-hire-enquiry">Make an enquiry</a>
+			</div>
+		</div>
+		<div class="eyc-card">
+			<h3>What's available</h3>
+			<ul>
+				<li>The club building</li>
+				<li>Kitchen facilities</li>
+				<li>Playing field and play park</li>
+				<li>Large outdoor marquee</li>
+				<li>One-off or regular bookings</li>
+			</ul>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section eyc-section--paper" id="get-involved">
+	<div class="wrap">
+		<p class="eyebrow">Community powered</p>
+		<h2>There's more than one way to help</h2>
+		<p class="lede">The club is run entirely by volunteers, alongside the support of families, fundraisers and the wider community.</p>
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 32px">
+			<div class="eyc-card"><h3>Volunteer</h3><p>Help at sessions, events, fundraising or with practical jobs. Regular or occasional &mdash; both are valuable.</p><p><a href="mailto:hello@easingtonyouthclub.org.uk?subject=Volunteering"><strong>Ask about volunteering &rarr;</strong></a></p></div>
+			<div class="eyc-card" id="donate"><h3>Donate</h3><p>Donations help us provide activities, maintain the building and create opportunities for local young people.</p><p><a href="mailto:hello@easingtonyouthclub.org.uk?subject=Donating"><strong>How to donate &rarr;</strong></a></p></div>
+			<div class="eyc-card"><h3>Fundraise</h3><p>A coffee morning, sponsored challenge, raffle or something completely your own. We'd love to hear the idea.</p><p><a href="mailto:hello@easingtonyouthclub.org.uk?subject=Fundraising"><strong>Share an idea &rarr;</strong></a></p></div>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-cta">
+	<div class="wrap eyc-split">
+		<div>
+			<h2>Come and be part of it</h2>
+			<p>Whether you're looking for somewhere for your child to spend time, want to volunteer, or simply want to find out more &mdash; we'd love to hear from you.</p>
+		</div>
+		<div class="eyc-actions">
+			<a class="eyc-btn" href="/join">Join the club</a>
+		</div>
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

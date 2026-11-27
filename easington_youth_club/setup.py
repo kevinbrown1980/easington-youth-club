@@ -1184,6 +1184,90 @@ def dedupe_policies() -> None:
 	print(f"policies: {frappe.db.count('Policy')}")
 
 
+SIDEBARS = {
+	"Membership": [
+		("Section Break", "Young people", None, None),
+		("Link", "Member", "DocType", "Member"),
+		("Link", "Guardian", "DocType", "Guardian"),
+		("Link", "Member Consent", "DocType", "Member Consent"),
+		("Section Break", "Enquiries", None, None),
+		("Link", "Membership Enquiry", "DocType", "Membership Enquiry"),
+	],
+	"Sessions": [
+		("Section Break", "Sessions", None, None),
+		("Link", "Club Session", "DocType", "Club Session"),
+		("Section Break", "Events", None, None),
+		("Link", "Event", "DocType", "Event"),
+	],
+	"Money": [
+		("Section Break", "Cashbook", None, None),
+		("Link", "Cashbook Entry", "DocType", "Cashbook Entry"),
+		("Link", "Bank Deposit", "DocType", "Bank Deposit"),
+		("Link", "Month End", "DocType", "Month End"),
+		("Section Break", "Reports", None, None),
+		("Link", "Receipts and Payments", "Report", "Receipts and Payments"),
+		("Section Break", "Setup", None, None),
+		("Link", "Cashbook Category", "DocType", "Cashbook Category"),
+	],
+	"Compliance": [
+		("Section Break", "Safeguarding", None, None),
+		("Link", "Member Medical Record", "DocType", "Member Medical Record"),
+		("Link", "Member Consent", "DocType", "Member Consent"),
+		("Section Break", "Volunteers", None, None),
+		("Link", "Volunteer", "DocType", "Volunteer"),
+		("Section Break", "Records", None, None),
+		("Link", "Retention Rule", "DocType", "Retention Rule"),
+	],
+	"Governance": [
+		("Section Break", "Board", None, None),
+		("Link", "Trustee", "DocType", "Trustee"),
+		("Link", "Declaration of Interest", "DocType", "Declaration of Interest"),
+		("Link", "Board Meeting", "DocType", "Board Meeting"),
+		("Section Break", "Policies", None, None),
+		("Link", "Policy", "DocType", "Policy"),
+	],
+	"Website": [
+		("Section Break", "Content", None, None),
+		("Link", "News Post", "DocType", "News Post"),
+		("Link", "Event", "DocType", "Event"),
+		("Section Break", "Enquiries", None, None),
+		("Link", "Membership Enquiry", "DocType", "Membership Enquiry"),
+		("Link", "Venue Hire Enquiry", "DocType", "Venue Hire Enquiry"),
+	],
+}
+
+
+def seed_sidebars() -> None:
+	"""Give each module its own sidebar, instead of listing every doctype."""
+	for name, entries in SIDEBARS.items():
+		if frappe.db.exists("Sidebar", name):
+			continue
+
+		items = [
+			{
+				"type": item_type,
+				"label": label,
+				"link_type": link_type,
+				"link_to": link_to,
+			}
+			for item_type, label, link_type, link_to in entries
+		]
+
+		frappe.get_doc(
+			{
+				"doctype": "Sidebar",
+				"title": name,
+				"app": "easington_youth_club",
+				"module": "Easington Youth Club",
+				"standard": 0,
+				"items": items,
+			}
+		).insert(ignore_permissions=True)
+
+	frappe.db.commit()
+	print("sidebars ready")
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

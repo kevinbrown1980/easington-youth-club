@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">Policies</p>
+		<h1>How the club is run.</h1>
+		<p>Our published policies, with the version and approval record for each. Anything not yet adopted by the trustees is not published here.</p>
+	</div>
+</section>
+
+<section class="eyc-section">
+	<div class="wrap">
+		{% if policies %}
+		<div class="eyc-grid eyc-grid--2">
+			{% for policy in policies %}
+			<article class="eyc-card">
+				<span class="tag tag--senior">{{ policy.status }}</span>
+				<h3>{{ policy.title }}</h3>
+				{% if policy.summary %}<p>{{ policy.summary }}</p>{% endif %}
+				<p class="eyc-meta">
+					{% if policy.version %}Version {{ policy.version }}{% endif %}
+					{% if policy.approved_label %} &middot; Approved {{ policy.approved_label }}{% endif %}
+					{% if policy.review_label %}<br>Next review {{ policy.review_label }}{% endif %}
+				</p>
+				{% if policy.document %}
+				<p><a href="{{ policy.document }}" target="_blank" rel="noopener"><strong>Read the policy &rarr;</strong></a></p>
+				{% endif %}
+			</article>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="eyc-card">
+			<h3>No policies published yet</h3>
+			<p>Our policies are being reviewed and adopted by the trustees. They'll appear here once approved.</p>
+		</div>
+		{% endif %}
+
+		<p class="eyc-meta" style="margin-top: 28px">Need a policy in another format, or can't find what you're looking for? Email <a href="mailto:hello@easingtonyouthclub.org.uk?subject=Policy%20Enquiry">hello@easingtonyouthclub.org.uk</a>.</p>
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

@@ -1287,6 +1287,26 @@ def reset_dock() -> None:
 		print("no dock to remove")
 
 
+def sync_dock() -> None:
+	"""Re-apply the app's dock file to the site without a full migrate."""
+	import json
+
+	path = frappe.get_app_path(
+		"easington_youth_club", "dock", "easington_youth_club", "easington_youth_club.json"
+	)
+	with open(path) as handle:
+		source = json.load(handle)
+
+	doc = frappe.get_doc("Dock", "easington_youth_club")
+	doc.set("items", [])
+	for item in source.get("items", []):
+		doc.append("items", item)
+	doc.flags.ignore_permissions = True
+	doc.save()
+	frappe.db.commit()
+	print(f"dock synced with {len(doc.items)} items")
+
+
 def verify() -> None:
 	"""Print a short summary of what is in the site, for a quick sanity check."""
 	print(f"Members: {frappe.db.count('Member')}  Guardians: {frappe.db.count('Guardian')}")

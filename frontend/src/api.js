@@ -1,9 +1,12 @@
 import { frappeRequest } from "frappe-ui";
 
-/** frappe-ui unwraps `message` for us, but older shapes still arrive wrapped. */
+/** frappe-ui unwraps `message` for us; only unwrap a bare single-key envelope. */
 export function unwrap(data) {
-	if (data && typeof data === "object" && "message" in data && !Array.isArray(data)) {
-		return data.message;
+	if (data && typeof data === "object" && !Array.isArray(data)) {
+		const keys = Object.keys(data);
+		if (keys.length === 1 && keys[0] === "message") {
+			return data.message;
+		}
 	}
 	return data;
 }

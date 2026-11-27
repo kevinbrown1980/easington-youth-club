@@ -1,6 +1,6 @@
 <template>
-	<div v-if="error" class="rounded-2xl border border-coral/40 bg-white p-6 text-sm text-coral">
-		{{ error }}
+	<div v-if="loadError" class="rounded-2xl border border-coral/40 bg-white p-6 text-sm text-coral">
+		{{ loadError }}
 	</div>
 
 	<div v-else-if="loading" class="py-24 text-center text-sm text-navy/50">Loading register…</div>
@@ -141,6 +141,7 @@
 					{{ saving ? "Saving…" : "Save register" }}
 				</button>
 				<span v-if="savedMessage" class="text-sm font-medium text-teal">{{ savedMessage }}</span>
+				<span v-if="saveError" class="text-sm text-coral">{{ saveError }}</span>
 				<span v-if="variance !== null && variance !== 0" class="text-sm text-coral">
 					Count doesn't match — please double-check before saving.
 				</span>
@@ -151,11 +152,12 @@
 
 <script setup>
 import { computed, onMounted, ref } from "vue";
-import { request } from "./api";
+import { request } from "../api";
 
 const loading = ref(true);
 const saving = ref(false);
-const error = ref("");
+const loadError = ref("");
+const saveError = ref("");
 const sessions = ref([]);
 const sessionName = ref("");
 const rows = ref([]);
@@ -239,17 +241,19 @@ function remove(row) {
 async function save() {
 	saving.value = true;
 	savedMessage.value = "";
+	saveError.value = "";
 	try {
 		const result = await call("easington_youth_club.api.save_register", {
 			session: sessionName.value,
 			rows: JSON.stringify(rows.value),
 			cash_counted: cash.value === "" ? null : cash.value,
 		});
-		savedMessage.value = `${result.expected_attendance} attending · ${money(result.expected_takings)} banked`;
 		await loadSessions();
 		await loadRegister();
+		// Set after the reload, which clears the message.
+		savedMessage.value = `${result.expected_attendance} attending · ${money(result.expected_takings)} banked`;
 	} catch (e) {
-		error.value = e?.message || "Could not save the register.";
+		saveError.value = e?.message || "Could not save the register.";
 	} finally {
 		saving.value = false;
 	}
@@ -260,7 +264,7 @@ onMounted(async () => {
 		await loadSessions();
 		await loadRegister();
 	} catch (e) {
-		error.value = e?.message || "Could not load the register. Are you signed in?";
+		loadError.value = e?.message || "Could not load the register. Are you signed in?";
 	} finally {
 		loading.value = false;
 	}

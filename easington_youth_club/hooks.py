@@ -16,7 +16,9 @@ add_to_apps_screen = [
 		"name": "easington_youth_club",
 		"logo": "/assets/easington_youth_club/images/eyc-logo.png",
 		"title": "EYC",
-		"route": "/app/easington-youth-club",
+		# The club app is its own UI outside the desk; the desk stays for admin.
+		"route": "/club",
+		"desk_route": "/desk/easington-youth-club",
 		"has_permission": "easington_youth_club.permissions.check_app_permission",
 	}
 ]

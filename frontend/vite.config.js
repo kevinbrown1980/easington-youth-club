@@ -4,14 +4,14 @@ import { fileURLToPath, URL } from "node:url";
 
 export default defineConfig({
 	plugins: [vue()],
-	base: "/assets/easington_youth_club/register/",
+	base: "/assets/easington_youth_club/club/",
 	resolve: {
 		alias: {
 			"@": fileURLToPath(new URL("./src", import.meta.url)),
 		},
 	},
 	build: {
-		outDir: "../easington_youth_club/public/register",
+		outDir: "../easington_youth_club/public/club",
 		emptyOutDir: true,
 		manifest: true,
 	},

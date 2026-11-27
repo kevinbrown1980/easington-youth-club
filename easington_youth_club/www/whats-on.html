@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">What's on</p>
+		<h1>Every week, and through the year.</h1>
+		<p>Youth club on Wednesdays, Duke of Edinburgh's Award on Mondays, and events, fundraisers and community days throughout the year.</p>
+	</div>
+</section>
+
+<section class="eyc-section">
+	<div class="wrap">
+		<p class="eyebrow">Every week</p>
+		<h2>Regular sessions</h2>
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 32px">
+			<article class="eyc-card">
+				<span class="tag tag--junior">Junior</span>
+				<h3>Junior Youth Club</h3>
+				<p class="eyc-meta">Wednesday &middot; 4:00&ndash;5:30pm<br>Up to age 11</p>
+				<p class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</p>
+			</article>
+			<article class="eyc-card">
+				<span class="tag tag--senior">Senior</span>
+				<h3>Senior Youth Club</h3>
+				<p class="eyc-meta">Wednesday &middot; 6:30&ndash;8:30pm<br>Ages 11&ndash;18</p>
+				<p class="eyc-fee">&pound;{{ "%.2f"|format(fee) }} per session</p>
+			</article>
+			<article class="eyc-card">
+				<span class="tag tag--dofe">DofE</span>
+				<h3>Duke of Edinburgh's Award</h3>
+				<p class="eyc-meta">Monday &middot; 6:30&ndash;8:30pm<br>Bronze &middot; Silver &middot; Gold</p>
+				<p class="eyc-meta">Expeditions take place on additional dates.</p>
+			</article>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section eyc-section--paper" id="events">
+	<div class="wrap">
+		<p class="eyebrow">Coming up</p>
+		<h2>Events</h2>
+
+		{% if events %}
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 32px">
+			{% for event in events %}
+			<article class="eyc-card">
+				<span class="tag tag--junior">{{ event.category }}</span>
+				<h3>{{ event.title }}</h3>
+				<p class="eyc-meta">
+					<strong>{{ frappe.utils.formatdate(event.start_date, "EEEE d MMMM") }}</strong>
+					{% if event.start_time %} &middot; {{ event.start_time.strftime("%H:%M") if event.start_time.strftime else event.start_time }}{% endif %}
+					{% if event.end_time %} &ndash; {{ event.end_time.strftime("%H:%M") if event.end_time.strftime else event.end_time }}{% endif %}
+					<br>{{ event.location }}
+				</p>
+				{% if event.summary %}<p>{{ event.summary }}</p>{% endif %}
+				{% if event.price %}<p class="eyc-fee">{{ event.price }}</p>{% endif %}
+				{% if event.requires_booking %}<p class="eyc-meta">Booking required &mdash; <a href="mailto:hello@easingtonyouthclub.org.uk?subject={{ event.title }}">get in touch</a>.</p>{% endif %}
+			</article>
+			{% endfor %}
+		</div>
+		{% else %}
+		<div class="eyc-card" style="margin-top: 28px">
+			<h3>No upcoming events yet</h3>
+			<p>Nothing is in the diary at the moment beyond our weekly sessions. Follow the club or get in touch and we'll let you know what's coming up.</p>
+			<p><a href="mailto:hello@easingtonyouthclub.org.uk?subject=Events"><strong>Ask what's coming up &rarr;</strong></a></p>
+		</div>
+		{% endif %}
+	</div>
+</section>
+
+<section class="eyc-cta">
+	<div class="wrap eyc-split">
+		<div>
+			<h2>Come along</h2>
+			<p>No need to book for youth club. Just turn up on the night, or send us a message first.</p>
+		</div>
+		<div class="eyc-actions">
+			<a class="eyc-btn" href="/join">Join the club</a>
+		</div>
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>{{ title }}</title>
+	<meta name="description" content="{{ description }}">
+	<link rel="icon" href="/assets/easington_youth_club/images/eyc-logo-128.png">
+	<link rel="stylesheet" href="/assets/easington_youth_club/css/eyc-site.css">
+</head>
+<body class="eyc">
+{% include "templates/includes/eyc_header.html" %}
+
+<section class="eyc-hero">
+	<div class="wrap">
+		<p class="eyebrow">Venue hire</p>
+		<h1>A space for your next event.</h1>
+		<p>Indoor and outdoor space in Easington for parties, community groups, meetings and events &mdash; and every booking helps support the club.</p>
+		<div class="eyc-actions">
+			<a class="eyc-btn eyc-btn-primary" href="/venue-hire-enquiry">Make an enquiry</a>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section">
+	<div class="wrap">
+		<p class="eyebrow">What's available</p>
+		<h2>Room to do your thing</h2>
+		<div class="eyc-grid eyc-grid--3" style="margin-top: 32px">
+			<div class="eyc-card"><h3>The club building</h3><p>Flexible indoor space for parties, groups, meetings and activities.</p></div>
+			<div class="eyc-card"><h3>Kitchen</h3><p>Kitchen facilities for parties, groups and other suitable bookings.</p></div>
+			<div class="eyc-card"><h3>Field &amp; play park</h3><p>Outdoor space for sport, family occasions and community events.</p></div>
+			<div class="eyc-card"><h3>Large marquee</h3><p>Covered space for larger outdoor events and activities.</p></div>
+			<div class="eyc-card"><h3>Children's parties</h3><p>Indoor and outdoor space for suitable parties and family occasions.</p></div>
+			<div class="eyc-card"><h3>Regular bookings</h3><p>Running a regular group? Talk to us about ongoing use of the facilities.</p></div>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-section eyc-section--paper">
+	<div class="wrap eyc-split">
+		<div>
+			<p class="eyebrow">Before you enquire</p>
+			<h2>What to tell us</h2>
+			<p>Availability and pricing depend on what you need, so the best place to start is a short enquiry. It helps if you can tell us:</p>
+			<ul>
+				<li>The type of booking</li>
+				<li>Your preferred date</li>
+				<li>Start and finish times</li>
+				<li>Approximate number of people</li>
+				<li>Which facilities you need</li>
+				<li>Whether it's a one-off or regular booking</li>
+			</ul>
+			<div class="eyc-actions">
+				<a class="eyc-btn eyc-btn-primary" href="/venue-hire-enquiry">Start an enquiry</a>
+			</div>
+		</div>
+		<div class="eyc-card">
+			<h3>Every booking helps</h3>
+			<p>Income from suitable bookings helps us look after the building and grounds and supports the activities and opportunities we provide for young people.</p>
+			<p class="eyc-meta">Hiring the club is one way to use a local facility and support the charity behind it at the same time.</p>
+		</div>
+	</div>
+</section>
+
+<section class="eyc-cta">
+	<div class="wrap eyc-split">
+		<div>
+			<h2>Let's see if we have the space for you</h2>
+			<p>From one-off parties to regular community groups, tell us what you need.</p>
+		</div>
+		<div class="eyc-actions">
+			<a class="eyc-btn" href="/venue-hire-enquiry">Enquire now</a>
+		</div>
+	</div>
+</section>
+
+{% include "templates/includes/eyc_footer.html" %}
+</body>
+</html>

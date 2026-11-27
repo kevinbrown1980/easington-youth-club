@@ -5,20 +5,35 @@
 
 /* ==========================================================================
    Easington Youth Club — desk theme
-   Brand palette from the club website; calmer surfaces, softer corners.
+   Warm, rounded and friendly, using the club's own typeface and palette.
    ========================================================================== */
+
+@font-face {
+	font-family: "Montserrat";
+	font-style: normal;
+	font-weight: 400 700;
+	font-display: swap;
+	src: url("/assets/easington_youth_club/fonts/montserrat-latin.woff2") format("woff2");
+}
 
 :root {
 	--eyc-navy: #17213a;
 	--eyc-navy-soft: #24304d;
 	--eyc-teal: #00a6a6;
+	--eyc-teal-dark: #008f8f;
 	--eyc-coral: #ff715b;
 	--eyc-sun: #ffc857;
-	--eyc-paper: #f7f7f3;
+	--eyc-cream: #fbf8f3;
 	--eyc-card: #ffffff;
-	--eyc-line: #e6e6df;
-	--eyc-muted: #6b7280;
-	--eyc-radius: 14px;
+	--eyc-line: #ede8df;
+	--eyc-muted: #7d818f;
+
+	/* Frappe's own surface tokens, so panels stop being stark white */
+	--bg-color: #fbf8f3;
+	--surface-white: #fbf8f3;
+	--card-bg: #ffffff;
+	--control-bg: #ffffff;
+	--subtle-accent: #f2ede4;
 }
 
 /* Canvas and type ---------------------------------------------------------- */
@@ -29,18 +44,26 @@ body,
 .page-container,
 .content,
 .page-body {
-	background: var(--eyc-paper) !important;
+	background: var(--eyc-cream) !important;
 }
 
-/* Let the workspace cards sit on the paper, not on a white sheet. */
 .content .container,
 .container,
 .page-content {
 	background: transparent !important;
 }
 
+body,
+.form-control,
+.btn,
+.list-row,
+.widget {
+	font-family: "Montserrat", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
 body {
 	-webkit-font-smoothing: antialiased;
+	color: #2b3040;
 }
 
 h1,
@@ -50,52 +73,22 @@ h3,
 .workspace-title,
 .title-text {
 	color: var(--eyc-navy);
-	letter-spacing: -0.015em;
+	letter-spacing: -0.01em;
+	font-weight: 700;
 }
 
-/* Sidebar ------------------------------------------------------------------ */
-
-.standard-sidebar-item,
-.sidebar-item {
-	border-radius: 9px;
-	padding-top: 7px;
-	padding-bottom: 7px;
-	transition: background 120ms ease, color 120ms ease;
-}
-
-.standard-sidebar-item:hover,
-.sidebar-item:hover {
-	background: rgba(23, 33, 58, 0.05);
-}
-
-.standard-sidebar-item.selected,
-.sidebar-item.active,
-.standard-sidebar-item.active {
-	background: rgba(0, 166, 166, 0.13);
-	color: var(--eyc-navy);
-	font-weight: 600;
-}
-
-.sidebar-group-label,
-.standard-sidebar-label,
-.sidebar-label {
-	font-size: 11px;
-	letter-spacing: 0.09em;
-	text-transform: uppercase;
-	color: var(--eyc-muted);
-}
-
-/* Dock / app rail ---------------------------------------------------------- */
+/* App rail ---------------------------------------------------------------- */
 
 .dock {
 	background: var(--eyc-navy);
-	border-radius: 0 16px 16px 0;
-	box-shadow: 0 24px 60px -30px rgba(23, 33, 58, 0.6);
+	border-radius: 0 24px 24px 0;
+	box-shadow: 12px 0 40px -32px rgba(23, 33, 58, 0.75);
 }
 
 .dock-item {
-	border-radius: 10px;
-	color: rgba(255, 255, 255, 0.7);
+	border-radius: 12px;
+	color: rgba(255, 255, 255, 0.62);
+	transition: background 140ms ease, color 140ms ease;
 }
 
 .dock-item:hover {
@@ -105,11 +98,46 @@ h3,
 
 .dock-item.active,
 .dock-item[aria-current="true"] {
-	background: rgba(0, 166, 166, 0.28);
+	background: var(--eyc-teal);
 	color: #fff;
 }
 
-/* Cards and workspace widgets ---------------------------------------------- */
+/* Sidebar ------------------------------------------------------------------ */
+
+.standard-sidebar-item,
+.sidebar-item {
+	border-radius: 12px;
+	padding: 8px 10px;
+	color: #4c5261;
+	transition: background 130ms ease, color 130ms ease;
+}
+
+.standard-sidebar-item:hover,
+.sidebar-item:hover {
+	background: rgba(0, 166, 166, 0.08);
+	color: var(--eyc-navy);
+}
+
+.standard-sidebar-item.selected,
+.sidebar-item.active,
+.standard-sidebar-item.active {
+	background: rgba(0, 166, 166, 0.14);
+	color: var(--eyc-navy);
+	font-weight: 600;
+	box-shadow: inset 3px 0 0 var(--eyc-teal);
+}
+
+.sidebar-group-label,
+.standard-sidebar-label,
+.sidebar-label {
+	font-size: 11.5px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: none;
+	color: var(--eyc-muted);
+}
+
+/* Cards -------------------------------------------------------------------- */
 
 .card,
 .frappe-card,
@@ -118,85 +146,103 @@ h3,
 .links-widget-box,
 .shortcut-widget-box,
 .number-widget-box {
-	border-radius: var(--eyc-radius) !important;
+	border-radius: 18px !important;
 	background: var(--eyc-card);
 	border: 1px solid var(--eyc-line) !important;
-	box-shadow: 0 1px 2px rgba(23, 33, 58, 0.04) !important;
+	box-shadow: 0 2px 4px rgba(23, 33, 58, 0.03) !important;
 }
 
 .widget,
 .links-widget-box,
 .shortcut-widget-box {
-	padding: 18px 20px;
-	transition: box-shadow 140ms ease, transform 140ms ease;
+	padding: 20px 22px;
+	transition: box-shadow 160ms ease, transform 160ms ease;
 }
 
 .widget:hover,
 .links-widget-box:hover,
 .shortcut-widget-box:hover {
-	box-shadow: 0 14px 30px -22px rgba(23, 33, 58, 0.55) !important;
-	transform: translateY(-1px);
+	box-shadow: 0 16px 34px -26px rgba(23, 33, 58, 0.5) !important;
+	transform: translateY(-2px);
 }
 
-.widget-head,
 .widget-title,
-.links-widget-box .widget-head {
-	font-size: 12px;
+.widget-head .widget-title,
+.links-widget-box .widget-title {
+	font-size: 13px;
 	font-weight: 700;
-	letter-spacing: 0.08em;
-	text-transform: uppercase;
-	color: var(--eyc-muted);
-	margin-bottom: 10px;
+	letter-spacing: 0;
+	text-transform: none;
+	color: var(--eyc-navy);
+	margin-bottom: 12px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.widget-title::before {
+	content: "";
+	width: 8px;
+	height: 8px;
+	border-radius: 999px;
+	background: var(--eyc-teal);
+	flex: 0 0 8px;
 }
 
 .widget-body a,
 .links-widget-box a,
 .shortcut-widget-box a {
-	color: var(--eyc-navy);
+	color: #414a5e;
 	border-radius: 8px;
-	padding: 3px 6px;
-	margin-left: -6px;
+	padding: 4px 8px;
+	margin-left: -8px;
 	display: inline-block;
-	transition: background 120ms ease;
+	transition: background 130ms ease, color 130ms ease;
 }
 
 .widget-body a:hover,
 .links-widget-box a:hover,
 .shortcut-widget-box a:hover {
-	background: rgba(0, 166, 166, 0.1);
+	background: rgba(255, 113, 91, 0.1);
 	color: var(--eyc-navy);
 }
 
 /* Buttons ------------------------------------------------------------------ */
 
 .btn {
-	border-radius: 10px;
+	border-radius: 12px;
 	font-weight: 600;
-	transition: background 120ms ease, border-color 120ms ease;
+	transition: background 130ms ease, border-color 130ms ease, transform 130ms ease;
 }
 
 .btn-primary,
 .btn-primary:focus,
 .btn-primary:not(:disabled):not(.disabled):active {
-	background-color: var(--eyc-navy);
-	border-color: var(--eyc-navy);
+	background-color: var(--eyc-teal);
+	border-color: var(--eyc-teal);
 }
 
 .btn-primary:hover {
-	background-color: var(--eyc-navy-soft);
-	border-color: var(--eyc-navy-soft);
+	background-color: var(--eyc-teal-dark);
+	border-color: var(--eyc-teal-dark);
+}
+
+.btn-primary:active {
+	transform: translateY(1px);
 }
 
 .btn-default,
 .btn-secondary {
 	border-color: var(--eyc-line);
 	background: #fff;
+	color: var(--eyc-navy);
 }
 
 .btn-default:hover,
 .btn-secondary:hover {
-	border-color: #cfcfc6;
-	background: #fbfbf9;
+	border-color: var(--eyc-teal);
+	background: rgba(0, 166, 166, 0.06);
+	color: var(--eyc-navy);
 }
 
 /* Inputs ------------------------------------------------------------------- */
@@ -204,7 +250,7 @@ h3,
 .form-control,
 .input-with-feedback,
 .awesomplete > input {
-	border-radius: 10px;
+	border-radius: 12px;
 	border-color: var(--eyc-line);
 	background: #fff;
 }
@@ -212,7 +258,7 @@ h3,
 .form-control:focus,
 .input-with-feedback:focus {
 	border-color: var(--eyc-teal);
-	box-shadow: 0 0 0 3px rgba(0, 166, 166, 0.15);
+	box-shadow: 0 0 0 4px rgba(0, 166, 166, 0.14);
 }
 
 /* Lists and tables --------------------------------------------------------- */
@@ -223,18 +269,17 @@ h3,
 	border-bottom: 1px solid var(--eyc-line);
 }
 
-.list-row-head .list-row-col,
-.grid-heading-row .grid-heading-row {
-	font-size: 11px;
-	letter-spacing: 0.07em;
-	text-transform: uppercase;
+.list-row-head .list-row-col {
+	font-size: 12px;
+	letter-spacing: 0;
+	text-transform: none;
 	color: var(--eyc-muted);
-	font-weight: 700;
+	font-weight: 600;
 }
 
 .list-row:hover,
 .grid-row:hover {
-	background: rgba(0, 166, 166, 0.06);
+	background: rgba(0, 166, 166, 0.05);
 }
 
 /* Page header -------------------------------------------------------------- */
@@ -244,8 +289,74 @@ h3,
 	background: transparent;
 }
 
-.page-head .title-text {
+/* ==========================================================================
+   Layout: lighter chrome, no forced inset
+   ========================================================================== */
+
+/* Hide breadcrumb clutter */
+.navbar-breadcrumbs,
+.es-breadcrumbs {
+	display: none;
+}
+
+.page-head {
+	padding: 16px 0 12px;
+	border-bottom: 0;
+}
+
+.page-head .title-text,
+.page-title .title-text {
+	font-size: 24px;
 	font-weight: 700;
+	letter-spacing: -0.015em;
+}
+
+/* Roomier workspace cards */
+.widget,
+.links-widget-box,
+.shortcut-widget-box {
+	padding: 22px 24px;
+}
+
+.widget-body a,
+.links-widget-box a {
+	padding: 5px 8px;
+	font-size: 14.5px;
+}
+
+/* Lists: a little more air in the rows */
+.list-row .list-row-col {
+	padding-top: 9px;
+	padding-bottom: 9px;
+}
+
+/* Filters and toolbar as soft chips */
+.filter-button,
+.sort-selector-button {
+	border-radius: 999px;
+}
+
+/* Forms: sections read as cards */
+.form-section,
+.form-dashboard-section {
+	background: #fff;
+	border: 1px solid var(--eyc-line);
+	border-radius: 18px;
+	padding: 18px 20px;
+	margin-bottom: 14px;
+}
+
+.form-section .section-head {
+	font-size: 13px;
+	font-weight: 700;
+	color: var(--eyc-navy);
+	text-transform: none;
+}
+
+/* Dialogs */
+.modal-content {
+	border-radius: 20px;
+	border: 1px solid var(--eyc-line);
 }
 
 /* Scrollbars --------------------------------------------------------------- */
@@ -256,13 +367,13 @@ h3,
 }
 
 ::-webkit-scrollbar-thumb {
-	background: rgba(23, 33, 58, 0.18);
+	background: rgba(23, 33, 58, 0.16);
 	border-radius: 8px;
 	border: 2px solid transparent;
 	background-clip: content-box;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: rgba(23, 33, 58, 0.3);
+	background: rgba(23, 33, 58, 0.28);
 	background-clip: content-box;
 }

@@ -34,7 +34,7 @@ add_to_apps_screen = [
 # ------------------
 
 # include js, css files in header of desk.html
-app_include_css = "/assets/easington_youth_club/css/eyc-theme.css"
+app_include_css = "/assets/easington_youth_club/css/eyc-theme.css?v=6"
 # app_include_js = "/assets/easington_youth_club/js/easington_youth_club.js"
 
 # include js, css files in header of web template

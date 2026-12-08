@@ -53,3 +53,23 @@ jspm_packages/
 
 # Aider AI Chat
 .aider*
+
+# Club data and backups - never commit real member records (see docs/data-import.md)
+*.csv
+*.tsv
+*.xls
+*.xlsx
+*.vcf
+*.sql
+*.gz
+*.tar
+*.zip
+*.sqlite
+*.sqlite3
+site_config.json
+/data/
+/import/
+/imports/
+/exports/
+/cutover/
+/backups/
